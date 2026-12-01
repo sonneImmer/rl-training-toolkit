@@ -5,6 +5,8 @@
 > Agent 入口：[AGENTS.md](../AGENTS.md)；专项：[A/B/D/E 执行清单](ABDE_AGENT_EXECUTION_CHECKLIST.md)、[跨任务基准总计划](BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)。  
 > 历史归档一致性审计：[2026-12-01 归档验证记录](verification/ARCHIVED_BASELINE_AUDIT_20261201.md)。
 
+> **实施时的验收补充：** 任何 R0–R5 通过结论必须遵守 [Acceptance-First v2](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) 的预期—实际—失败—证据格式；旧报告仅为归档一致性，不算新机器 RUNTIME_VERIFIED。
+
 ## 0. 最重要的结论：旧环境与新环境必须断开身份
 
 用户报告服务器已重装，之前的实验目录和原始记录消失。本计划**不假定**原模型、镜像、Docker 数据卷、HCCL 接口、训练集、Checkpoint 或原始 Rollout 仍存在。先排查原数据卷、共享盘、对象存储及备份中是否有剩余资产；**不要格式化/覆盖任何可能存有旧证据的分区**。
