@@ -4,6 +4,8 @@
 > 源码核对基线：`main@0c5dfb716eb2b9e15f4c8df3a13ae30c1d577d7b`（仓库在 2026-11-16 的最新可见提交）。任何下一轮执行必须以实际最新 HEAD、文件和测试为准。  
 > 关联：[Agent 工作约定](../AGENTS.md) · [跨任务训练基准总计划](BENCHMARK_RL_AGENT_EXECUTION_PLAN.md) · [算法机制诊断方案](ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md) · [RL-Insight](rl_insight/README.md)
 
+> **2026-12-01 验收规范升级：** 开发任务顺序和需求以本文件为底稿；每项“完成”的判定统一服从 [Acceptance-First v2](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) 的黄金样例、分子/分母、错误注入、端到端和新服务器验收门禁。原有概括性验收条件**不能单独作为 DONE_VERIFIED**。
+
 ## 0. 本文件解决什么问题
 
 选择先前讨论的四个方向，形成有依赖关系、可验证、可中断交接的开发 Backlog。
