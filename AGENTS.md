@@ -10,6 +10,8 @@
 
 **详细实施协议与任务状态：** [docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)。它包含数据集、Verifier/Reward 接口、混合组率公式、算法矩阵、8 卡实验要求、里程碑 M0–M6、验收测试和持续交接日志。历史机制方案：[docs/ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md](docs/ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md)。
 
+**当前 A/B/D/E 专项任务入口：** [docs/ABDE_AGENT_EXECUTION_CHECKLIST.md](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)。按其中 A0–A4、B0–B4、D0–D3、E0–E3 的依赖与验收执行；不得把清单当成已完成状态。
+
 ## 每次启动的固定工作步骤
 
 1. 读取本文件、详细计划、`README.md` 和**最新** Git 提交；必要时读取 `docs/CURRENT_STATUS_20261112.md`，但将其视为历史快照。
