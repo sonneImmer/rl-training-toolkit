@@ -14,6 +14,8 @@
 
 **2026-12-01 服务器重装后的优先入口：** [docs/REINSTALL_REBASELINE_PLAN_20261201.md](docs/REINSTALL_REBASELINE_PLAN_20261201.md)。旧实验原始记录已由用户报告丢失；在新服务器没有通过 R0（资产盘点）、R1（环境）、R2（数据）门禁以前，禁止把 Git 历史实验成绩标成新结果，也不要直接执行 8 卡长训练。可先用 `python3 tools/verify_archived_evidence.py` 核验 Git 归档算术；这不代表复现了模型或训练。记录新的基线与外部备份恢复测试。
 
+**验收优先的强制执行规范（2026-12-01）：** [docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。所有 A/B/D/E、R0–R5 任务先定义黄金预期和失败条件，再按 SPECIFIED → UNIT_VERIFIED → INTEGRATION_VERIFIED → RUNTIME_VERIFIED 保存真实证据。配套基准：[tests/fixtures/group_metrics_acceptance_v1.json](tests/fixtures/group_metrics_acceptance_v1.json)。没有真实测试输出、退出码和证据文件时禁止声明功能完成。
+
 ## 每次启动的固定工作步骤
 
 1. 读取本文件、详细计划、`README.md` 和**最新** Git 提交；必要时读取 `docs/CURRENT_STATUS_20261112.md`，但将其视为历史快照。
