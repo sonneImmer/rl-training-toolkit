@@ -1,0 +1,293 @@
+{
+  "fixture_version": "1.0",
+  "kind": "golden_oracle",
+  "description": "Manually specified truth table, not a training artifact",
+  "status": "SPECIFIED_NOT_IMPLEMENTED",
+  "step": 1,
+  "thresholds": {
+    "abs_epsilon": 0.000001,
+    "rel_epsilon": 0.0001
+  },
+  "eligibility": {
+    "group_id_quality": "explicit",
+    "group_status": "resolved",
+    "full_group_membership": true,
+    "min_rollouts": 2,
+    "all_responses_present": true,
+    "per_metric_complete_finite_evidence": true,
+    "zero_denominator": {
+      "status": "not_evaluated",
+      "value": null
+    }
+  },
+  "groups": [
+    {
+      "id": "G1",
+      "step": 1,
+      "group_id_quality": "explicit",
+      "group_status": "resolved",
+      "expected_rollouts": 4,
+      "rollout_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correctness": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "rewards": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "advantages": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "expect": {
+        "correctness_eligible": true,
+        "mixed": true,
+        "reward_eligible": true,
+        "informative": true,
+        "advantage_eligible": true,
+        "nonzero": true
+      }
+    },
+    {
+      "id": "G2",
+      "step": 1,
+      "group_id_quality": "explicit",
+      "group_status": "resolved",
+      "expected_rollouts": 4,
+      "rollout_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correctness": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "rewards": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "advantages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expect": {
+        "correctness_eligible": true,
+        "mixed": false,
+        "reward_eligible": true,
+        "informative": false,
+        "advantage_eligible": true,
+        "nonzero": false
+      }
+    },
+    {
+      "id": "G3",
+      "step": 1,
+      "group_id_quality": "explicit",
+      "group_status": "resolved",
+      "expected_rollouts": 4,
+      "rollout_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correctness": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "rewards": [
+        0.2,
+        0.4,
+        0.7,
+        0.8
+      ],
+      "advantages": [
+        -0.5,
+        -0.2,
+        0.2,
+        0.5
+      ],
+      "expect": {
+        "correctness_eligible": true,
+        "mixed": false,
+        "reward_eligible": true,
+        "informative": true,
+        "advantage_eligible": true,
+        "nonzero": true
+      }
+    },
+    {
+      "id": "G4",
+      "step": 1,
+      "group_id_quality": "explicit",
+      "group_status": "resolved",
+      "expected_rollouts": 4,
+      "rollout_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correctness": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "rewards": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "advantages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expect": {
+        "correctness_eligible": true,
+        "mixed": false,
+        "reward_eligible": true,
+        "informative": false,
+        "advantage_eligible": true,
+        "nonzero": false
+      }
+    },
+    {
+      "id": "G5",
+      "step": 1,
+      "group_id_quality": "explicit",
+      "group_status": "resolved",
+      "expected_rollouts": 4,
+      "rollout_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correctness": [
+        true,
+        false,
+        null,
+        false
+      ],
+      "rewards": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "advantages": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expect": {
+        "correctness_eligible": false,
+        "mixed": null,
+        "reward_eligible": true,
+        "informative": true,
+        "advantage_eligible": false,
+        "nonzero": null
+      }
+    },
+    {
+      "id": "G6",
+      "step": 1,
+      "group_id_quality": "unknown",
+      "group_status": "group_unresolved",
+      "expected_rollouts": 4,
+      "rollout_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correctness": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "rewards": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "advantages": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "expect": {
+        "correctness_eligible": false,
+        "mixed": null,
+        "reward_eligible": false,
+        "informative": null,
+        "advantage_eligible": false,
+        "nonzero": null
+      }
+    }
+  ],
+  "expected": {
+    "correctness_mixed_rate": {
+      "numerator": 1,
+      "denominator": 4,
+      "value": 0.25,
+      "status": "observed"
+    },
+    "reward_informative_rate": {
+      "numerator": 3,
+      "denominator": 5,
+      "value": 0.6,
+      "status": "observed"
+    },
+    "nonzero_advantage_group_rate": {
+      "numerator": 2,
+      "denominator": 4,
+      "value": 0.5,
+      "status": "observed"
+    },
+    "coverage": {
+      "all_groups": 6,
+      "identity_reliable": 5,
+      "correctness_complete_groups": 4,
+      "reward_complete_groups": 5,
+      "advantage_complete_groups": 4
+    }
+  },
+  "notes": [
+    "G1 has 1/4 correct; mostly_wrong still counts as correctness mixed",
+    "G3 all answers incorrect but partial rewards are distinguishable",
+    "G5 correctness and advantage incomplete, but reward complete",
+    "G6 unresolved UID excludes all group metrics",
+    "Advantage values synthetic solely to test aggregation, not verl algorithm outputs"
+  ]
+}
