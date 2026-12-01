@@ -13,6 +13,10 @@ AMLSim 反洗钱案例入口：`docs/amlsim/README.md`。
 
 ## 当前状态与功能分析
 
+- [服务器重装后：可复现实验恢复计划（2026-12-01）](docs/REINSTALL_REBASELINE_PLAN_20261201.md)
+- [30 项归档一致性检查与验证边界](docs/verification/ARCHIVED_BASELINE_AUDIT_20261201.md)
+
+
 - [Agent 长期工作入口（AGENTS.md）](AGENTS.md)
 - [跨金融/数学/代码任务的 RL 基准实施与接续计划](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)
 - [A/B/D/E 算法诊断、跨任务验证与性能分析 Agent 执行清单](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)
