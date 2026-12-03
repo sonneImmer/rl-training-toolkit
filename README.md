@@ -1,35 +1,38 @@
 # RL Training Toolkit
 
-面向 VERL 强化学习训练的可复用补丁与可视化工具。
+面向 VERL 强化学习训练的可复用补丁、观测与跨任务实验研究工具。项目总目标是通过**数学 / 金融数值推理 / 金融风险识别**三类任务与难度分层，比较任务专属 SFT、GRPO/NGRPO 等训练的学习信号、独立质量与计算成本，并沉淀具实证门槛的 `rl-task-strategy` Skill。
 
-- `patch_tools/`：在运行中容器内给 VERL 增加 NGRPO，支持应用、检查和恢复。
-- `patches/`：让 rollout 输出包含稳定分组信息的最小静态补丁。
-- `src/rl_diagnostics/`：解析日志和 rollout，分析组内信号、回答质量与训练稳定性，并输出 HTML/SVG。
-- `notebooks/`：适用于只有 Jupyter/终端环境的按 step 实时监控页面。
+- `patch_tools/`：运行中容器里的 NGRPO、Rollout 证据与 RL-Insight 埋点，要求版本检查和可回滚；
+- `src/rl_diagnostics/`：训练日志、Group/Reward/Advantage、难度、稳定性、评测与 Web/HTML 诊断；
+- `notebooks/`：Jupyter/终端环境中的实时监控；
+- `tools/`：FinQA、数学与金融数据预处理、SFT/RL 训练脚本和验证工具。
 
-本仓库不保存模型、数据集、训练日志、完整 rollout 原文或检查点。为保证案例可审计，`docs/amlsim/results/` 保存经过标准化的小型指标快照、运行清单和汇报图表；原始大文件由确定性脚本、数据哈希和复现手册定位。
+本仓库**不保存**大模型权重、私有数据集、完整训练日志/原始 Rollout 或 Checkpoint。历史公开/匿名化指标归档用于审计，不等于重装服务器的新训练已复现。
 
-AMLSim 反洗钱案例入口：`docs/amlsim/README.md`。
+## 研究总控与 Agent 任务入口（2026-12-03 整理）
 
+**只需要按以下入口继续，不要把 UI 计划误当成研究主线：**
 
-- [新版：验收驱动执行总计划（明确预期、测试与完成层级）](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md)
-- [可手算的 6 Group 黄金验收数据](tests/fixtures/group_metrics_acceptance_v1.json)
-- [研究型 Dashboard 五模块改造：Agent 逐项执行与验收计划](docs/DASHBOARD_FIVE_MODULES_AGENT_PLAN.md)
+1. **[研究总控：RES-00～RES-07](docs/RESEARCH_MASTER_PLAN.md)** — 研究假设、实验依赖、里程碑与项目分工；
+2. **[统一任务看板与交接](docs/research/TASK_BOARD.md)** — 当前状态、下一最小任务、证据和旧编号冲突映射；
+3. **[正式跨任务/难度实验协议](docs/research/EXPERIMENT_PROTOCOL.md)** — 数学/FinQA/风险识别 × SFT/GRPO/NGRPO × seed，独立评测、难度标定与计算预算；
+4. **[实验结果沉淀 Skill 的证据规范](docs/research/SKILL_EVIDENCE_SPEC.md)** — 只有有独立复验的条件性规则才升级为 Skill。
 
-## 当前状态与功能分析
+## 专项执行文件（按总控引用，不是独立主线）
 
-- [服务器重装后：可复现实验恢复计划（2026-12-01）](docs/REINSTALL_REBASELINE_PLAN_20261201.md)
-- [30 项归档一致性检查与验证边界](docs/verification/ARCHIVED_BASELINE_AUDIT_20261201.md)
+- [服务器重装后的环境与实验恢复 R0–R5](docs/REINSTALL_REBASELINE_PLAN_20261201.md)
+- [A/B/D/E 数据、Reward、Actor、跨任务与 RL-Insight 工程任务](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)
+- [验收优先规则、六 Group 黄金样例](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [黄金样例 JSON](tests/fixtures/group_metrics_acceptance_v1.json)
+- [五模块 Dashboard：UI-00～UI-09](docs/DASHBOARD_FIVE_MODULES_AGENT_PLAN.md)
+- [Agent 交接规则](AGENTS.md)
 
+## 历史计划与归档报告（保留原路径和历史含义）
 
-- [Agent 长期工作入口（AGENTS.md）](AGENTS.md)
-- [跨金融/数学/代码任务的 RL 基准实施与接续计划](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)
-- [A/B/D/E 算法诊断、跨任务验证与性能分析 Agent 执行清单](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)
-
-- [2026-11-12开发进展、功能、实验与缺陷总览](docs/CURRENT_STATUS_20261112.md)
-- [本轮验证记录](docs/SYNC_VALIDATION_20261112.md)
-- [RL-Insight集成与性能案例](docs/rl_insight/README.md)
-- [AMLSim短训练与150步长训练对比](docs/amlsim/LONG_TRAINING_COMPARISON_20261031.md)
+- [原跨金融/数学/代码 RL 基准 M0–M6 计划](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)
+- [旧风控实验矩阵 E0–E3](docs/EXPERIMENT_MATRIX.md) · [旧数据集审查](docs/DATASET_AUDIT.md)
+- [旧服务器历史归档的 30 项指标一致性审计](docs/verification/ARCHIVED_BASELINE_AUDIT_20261201.md)
+- [2026-11-12 开发状态历史快照](docs/CURRENT_STATUS_20261112.md) · [旧验证记录](docs/SYNC_VALIDATION_20261112.md)
+- [RL-Insight 旧案例](docs/rl_insight/README.md) · [AMLSim 短/长训练历史报告](docs/amlsim/LONG_TRAINING_COMPARISON_20261031.md) · [AMLSim 入口](docs/amlsim/README.md)
 
 ## 安装
 
