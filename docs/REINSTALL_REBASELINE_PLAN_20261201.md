@@ -1,5 +1,8 @@
 # 2026-12-01 服务器重装后：从零重建 RL 实验基线与可验证结果
 
+> **2026-12-03 研究主线重组：** 统一研究总入口为 [RESEARCH_MASTER_PLAN.md](RESEARCH_MASTER_PLAN.md)，全局任务状态/依赖唯一入口为 [research/TASK_BOARD.md](research/TASK_BOARD.md)。本文件保留其原专项任务/技术细节和历史事实；当研究优先序/完成状态与总控冲突时，以总控、任务看板和实际验证证据为准。当前新服务器训练仍未在此轮复验，R0–R5 仍为恢复硬门禁。
+
+
 > 状态：**新环境执行计划，不代表服务器已恢复/新模型已训练**  
 > 适用：8 × Ascend 910B3、Qwen3-8B、verl；实际驱动、CANN、镜像、模型、网络接口必须在新服务器重新盘点。  
 > Agent 入口：[AGENTS.md](../AGENTS.md)；专项：[A/B/D/E 执行清单](ABDE_AGENT_EXECUTION_CHECKLIST.md)、[跨任务基准总计划](BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)。  
