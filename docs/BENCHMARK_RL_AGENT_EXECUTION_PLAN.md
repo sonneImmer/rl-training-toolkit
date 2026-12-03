@@ -1,5 +1,8 @@
 # RL Training Toolkit：跨任务强化学习基准与 Agent 长期执行计划
 
+> **2026-12-03 研究主线重组：** 统一研究总入口为 [RESEARCH_MASTER_PLAN.md](RESEARCH_MASTER_PLAN.md)，全局任务状态/依赖唯一入口为 [research/TASK_BOARD.md](research/TASK_BOARD.md)。本文件保留其原专项任务/技术细节和历史事实；当研究优先序/完成状态与总控冲突时，以总控、任务看板和实际验证证据为准。当前新服务器训练仍未在此轮复验。
+
+
 > **2026-12-01 重装更新：** 用户报告旧服务器实验目录和原始记录已丢失。新机器请先执行 [R0–R5 恢复与复训门禁](REINSTALL_REBASELINE_PLAN_20261201.md)，然后再从本文 M0–M6 继续；本文 2026-11 的完成项属于历史状态，不能视为新服务器的验收。
 
 
