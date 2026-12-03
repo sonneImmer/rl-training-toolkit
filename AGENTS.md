@@ -16,6 +16,8 @@
 
 **验收优先的强制执行规范（2026-12-01）：** [docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。所有 A/B/D/E、R0–R5 任务先定义黄金预期和失败条件，再按 SPECIFIED → UNIT_VERIFIED → INTEGRATION_VERIFIED → RUNTIME_VERIFIED 保存真实证据。配套基准：[tests/fixtures/group_metrics_acceptance_v1.json](tests/fixtures/group_metrics_acceptance_v1.json)。没有真实测试输出、退出码和证据文件时禁止声明功能完成。
 
+**Dashboard 五模块改造专项执行入口（2026-12-03）：** [docs/DASHBOARD_FIVE_MODULES_AGENT_PLAN.md](docs/DASHBOARD_FIVE_MODULES_AGENT_PLAN.md)。先做 UI-00 指标清点与 DOM→API→Parser 来源审计，不直接重写现有 UI/训练代码。按 UI-00～UI-09 执行 V1 结构重组、V2 严格指标/难度、V3 研究对照/Actor/成本关联；每项遵从 Acceptance-First 分级验收、真实证据与回滚约束。注意 `response_length/clip_ratio` 不是 `actor/pg_clipfrac`。
+
 ## 每次启动的固定工作步骤
 
 1. 读取本文件、详细计划、`README.md` 和**最新** Git 提交；必要时读取 `docs/CURRENT_STATUS_20261112.md`，但将其视为历史快照。
