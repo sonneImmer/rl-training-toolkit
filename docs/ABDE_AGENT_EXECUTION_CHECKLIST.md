@@ -1,5 +1,8 @@
 # RL Training Toolkit — A/B/D/E 四方向 Agent 可执行清单
 
+> **2026-12-03 研究主线重组：** 统一研究总入口为 [RESEARCH_MASTER_PLAN.md](RESEARCH_MASTER_PLAN.md)，全局任务状态/依赖唯一入口为 [research/TASK_BOARD.md](research/TASK_BOARD.md)。本文件保留其原专项任务/技术细节和历史事实；当研究优先序/完成状态与总控冲突时，以总控、任务看板和实际验证证据为准。当前新服务器训练仍未在此轮复验。
+
+
 > 版本：v1.0 · 制定日期：2026-12-01 · 文件类型：增量执行计划，**不是功能完成报告**  
 > 源码核对基线：`main@0c5dfb716eb2b9e15f4c8df3a13ae30c1d577d7b`（仓库在 2026-11-16 的最新可见提交）。任何下一轮执行必须以实际最新 HEAD、文件和测试为准。  
 > 关联：[Agent 工作约定](../AGENTS.md) · [跨任务训练基准总计划](BENCHMARK_RL_AGENT_EXECUTION_PLAN.md) · [算法机制诊断方案](ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md) · [RL-Insight](rl_insight/README.md)
