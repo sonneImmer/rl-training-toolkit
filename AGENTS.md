@@ -1,5 +1,8 @@
 # AGENTS.md — RL Training Toolkit 持续协作说明
 
+**2026-12-03 唯一研究总入口：** [docs/RESEARCH_MASTER_PLAN.md](docs/RESEARCH_MASTER_PLAN.md)。**唯一全局任务状态与交接：** [docs/research/TASK_BOARD.md](docs/research/TASK_BOARD.md)。**正式任务 × 难度 × SFT/RL 协议：** [docs/research/EXPERIMENT_PROTOCOL.md](docs/research/EXPERIMENT_PROTOCOL.md)。**实验结论→Skill 证据门槛：** [docs/research/SKILL_EVIDENCE_SPEC.md](docs/research/SKILL_EVIDENCE_SPEC.md)。总研究主线是 RES-00..RES-07；服务器 R0–R5、算法 A/B/D/E、UI-00..09 都是其依赖/专项。旧 M0–M6 与早期实验编号保留历史含义，不能与当前状态混同。正式训练未经本轮新服务器验证。
+
+
 此文件供后续在本仓库工作的 Coding Agent / Research Agent 自动发现。**始终优先相信最新代码、实际训练证据与现有测试，而不是旧规划文字。** 说明语言使用中文；技术名词与 API 名称保留原文。
 
 ## 任务与长期方向
@@ -8,7 +11,7 @@
 
 当前重点是建立 **公开标准数据集（金融、数学、代码）上的强化学习对照**，并把“正确性 → Reward → Advantage → 实际策略更新 → 独立评测 → 计算成本”形成可信证据链。
 
-**详细实施协议与任务状态：** [docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)。它包含数据集、Verifier/Reward 接口、混合组率公式、算法矩阵、8 卡实验要求、里程碑 M0–M6、验收测试和持续交接日志。历史机制方案：[docs/ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md](docs/ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md)。
+**历史跨任务基准明细（非当前全局状态）：** [docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)。它包含数据集、Verifier/Reward 接口、混合组率公式、算法矩阵、8 卡实验要求、里程碑 M0–M6、验收测试和持续交接日志。历史机制方案：[docs/ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md](docs/ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md)。
 
 **当前 A/B/D/E 专项任务入口：** [docs/ABDE_AGENT_EXECUTION_CHECKLIST.md](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)。按其中 A0–A4、B0–B4、D0–D3、E0–E3 的依赖与验收执行；不得把清单当成已完成状态。
 
@@ -20,12 +23,12 @@
 
 ## 每次启动的固定工作步骤
 
-1. 读取本文件、详细计划、`README.md` 和**最新** Git 提交；必要时读取 `docs/CURRENT_STATUS_20261112.md`，但将其视为历史快照。
+1. 先读取本文件、`docs/RESEARCH_MASTER_PLAN.md`、`docs/research/TASK_BOARD.md`、相关专项任务原文、`README.md` 和**最新** Git 提交；必要时读取 `docs/CURRENT_STATUS_20261112.md`，但将其视为历史快照。
 2. 检查工作树、现有模块、相关测试及失败记录。特别注意：旧版计划中的前端状态丢失及 Entropy/耗时规则错误，在更新版本中已有修复代码迹象，**不能盲目重复修复**。
 3. 从计划中选**一个依赖已满足、能够验证的最小任务**；优先修复真实性/正确性/安全，再扩展数据集或新算法。
 4. 修改前明确：所需资源、目标文件、是否涉及数据/模型/硬件、验收方式和回滚方案。不要在未经授权时启动占用 8 张 NPU 的长训练、修改敏感环境或消耗外部费用。
 5. 尽可能先做单元测试与最小冒烟；执行后记录真实命令、退出码、指标及来源。没有可用 NPU 就只做静态/离线代码验证，并标注未训练。
-6. 将实际工作和结果写入详细计划的进度日志，保留失败和阻塞记录；提交时只包含相关代码/测试/文档，不覆盖其他人的更改。
+6. 将实际工作和结果写入 `docs/research/TASK_BOARD.md` 的交接记录，专项计划可保留技术明细，但不得维护相互矛盾的全局状态；保留失败和阻塞记录；提交时只包含相关代码/测试/文档，不覆盖其他人的更改。
 7. 每轮交付应能被另一 Agent 接续：陈述最新提交、已完成/未完成、关键证据路径、下一项最小任务。**“长期执行”指跨会话可接力，不代表后台自动持续运行。**
 
 ## 重要现状与源码位置
@@ -49,17 +52,18 @@
 - 每次实验都固定训练/验证/保留测试 split、数据及 Prompt 哈希、Verifier/Reward/算法版本、初始化权重、seed、资源与预算；测试集不得调参或泄漏进训练。
 - 优化结论拆成**模型质量、有效学习信号、端到端效率、资源占用**四项，单独给证据。
 
-## 新任务优先序
+## 新任务优先序：跨任务研究优先于 Dashboard 美化
 
-1. **M0**：检查现有修复、数据来源、正确性与失败路径，补回归测试。
-2. **M1**：建立可复用的 Dataset Adapter → Task Verifier → Reward Policy → Diagnostics 接口和通用混合率。
-3. **M2**：复用 FinQA 形成完整公开金融数值推理对照。
-4. **M3**：GSM8K 冒烟、MATH 正式数学推理和 MATH-500 保留评测。
-5. **M4**：先安全代码沙箱，后 MBPP/APPS 测试和 RL，LiveCodeBench 留作评测。
-6. **M5**：TAT-QA、真实信用/破产风控的多 seed、传统基线与类别指标。
-7. **M6**：有真实证据后才逐项验证 DAPO、Dr.GRPO、GSPO 等机制，接 RL-Insight 做计算效率对照。
+当前由 [任务看板](docs/research/TASK_BOARD.md) 指派唯一小任务，依赖/验证以 [研究总控](docs/RESEARCH_MASTER_PLAN.md) 为准：
 
-每个阶段的任务前置条件和验收细节以详细计划为准。**若最新代码已实现某项，则检查证据后跳过；不能为了符合计划重复编码。**
+1. **RES-00**：先 A0 指标契约与 UI-00 源字段审计；独立并行 R0 服务器只读盘点。
+2. **RES-01**：A1/A2 和 D0/D1，获得 FinQA、数学、金融风险识别的受控数据/Reward/难度与比较资格。
+3. **RES-02**：经 R0–R3 门禁恢复新任务 Base/SFT，冻结任务专属 SFT Hash 与 p0 难度校准。
+4. **RES-03**：优先 FinQA 与数学 GRPO/NGRPO 同起点 Pilot，然后有依据地扩展到三任务多 seed 正式研究。
+5. **RES-04～RES-06**：B/E 的真实更新与成本诊断、单变量消融、跨任务独立评测和负例。
+6. **RES-07**：仅在真实研究证据足够后形成 `rl-task-strategy/SKILL.md` 和黄金回放。
+
+**UI-00～UI-09 是服务研究的工具任务，不是阻止训练的单一总线。** 原 M0–M6 仅在 [历史基准计划](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md) 中保留原义，不能替换 RES 主线。若任务已实装，先核对测试与证据，不重复开发。注意旧 Acceptance 文档 A3 与 ABDE 文档 A3 同名异义，使用看板中的 `AC-A3-E2E` / `ABDE-A3-HEALTH` 唯一别名。
 
 ## 工程安全与操作边界
 
