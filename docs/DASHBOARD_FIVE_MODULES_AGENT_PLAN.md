@@ -1,5 +1,8 @@
 # RL Training Toolkit：五模块研究型 Dashboard — Agent 验收驱动实施计划
 
+> **2026-12-03 研究主线重组：** 统一研究总入口为 [RESEARCH_MASTER_PLAN.md](RESEARCH_MASTER_PLAN.md)，全局任务状态/依赖唯一入口为 [research/TASK_BOARD.md](research/TASK_BOARD.md)。本文件保留其原专项任务/技术细节和历史事实；当研究优先序/完成状态与总控冲突时，以总控、任务看板和实际验证证据为准。当前新服务器训练仍未在此轮复验。
+
+
 > **版本**：v1.0，2026-12-03。**状态**：`SPECIFIED（文档计划）`，不代表 UI、后端或真实训练已按本方案实现。  
 > **范围**：复用现有 RL Training Toolkit 的 Parser、Analyzer、ExperimentStore、Web Dashboard、离线 HTML/SVG 和 RL-Insight；不创建新的 verl Fork。  
 > **目标**：将“单次训练是否正常”升级为“任务/数据难度 → Reward 与 Advantage → 真实策略更新 → 独立评测 → 计算成本”的**证据化实验研究工作台**。  
