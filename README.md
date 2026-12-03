@@ -14,6 +14,8 @@ AMLSim 反洗钱案例入口：`docs/amlsim/README.md`。
 
 - [新版：验收驱动执行总计划（明确预期、测试与完成层级）](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md)
 - [可手算的 6 Group 黄金验收数据](tests/fixtures/group_metrics_acceptance_v1.json)
+- [研究型 Dashboard 五模块改造：Agent 逐项执行与验收计划](docs/DASHBOARD_FIVE_MODULES_AGENT_PLAN.md)
+
 ## 当前状态与功能分析
 
 - [服务器重装后：可复现实验恢复计划（2026-12-01）](docs/REINSTALL_REBASELINE_PLAN_20261201.md)
