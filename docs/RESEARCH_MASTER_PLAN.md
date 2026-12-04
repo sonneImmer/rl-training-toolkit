@@ -1,7 +1,7 @@
 # RL Training Toolkit — 跨任务与难度分层 RL 研究总控计划
 
 > **总入口 / 唯一研究路线图** · v1.0 · 2026-12-03 · 适用 `sonneImmer/rl-training-toolkit`  
-> **状态：SPECIFIED（只完成计划整理，尚无新服务器实验结果）。** 本文定义研究目标、阶段和依赖关系；执行时必须按 [研究任务看板](research/TASK_BOARD.md) 领取一项任务，按 [验收规范](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) 提供真实证据。  
+> **当前口径（2026-12-04）**：本文件定义研究目标和依赖。服务器进展已在 [研究任务看板 `5](research/TASK_BOARD.md) 报告，包括 FinQA 六条短程配对 Run 与 SFT 难度标定；**本轮 Git 分支尚没有完整原始训练/测试证据可直接独立复验**。实际完成状态以看板按任务/数据集分层记录为准，而不是本总控文档创建时的 `SPECIFIED`。所有执行依照 [验收规范](ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。  
 > **本次核对的旧主线**：[BENCHMARK_RL_AGENT_EXECUTION_PLAN.md](BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)、[ABDE_AGENT_EXECUTION_CHECKLIST.md](ABDE_AGENT_EXECUTION_CHECKLIST.md)、[DASHBOARD_FIVE_MODULES_AGENT_PLAN.md](DASHBOARD_FIVE_MODULES_AGENT_PLAN.md)、[REINSTALL_REBASELINE_PLAN_20261201.md](REINSTALL_REBASELINE_PLAN_20261201.md)。所有旧文档继续保留原有路径与历史记录，**但本文件优先规定当前研究主线和任务依赖**。
 
 ## 1. 研究问题，而不是 UI 项目
@@ -43,9 +43,9 @@
 | **RES-02 任务内 SFT 基线与冻结难度** | 每个任务独立 Base/SFT 评测和 SFT checkpoint；冻结 SFT 对题目 p0 校准 | RES-01 + R0–R3 + 授权 | 任务专属 SFT hash、固定初始难度、dev 质量、检查点与备份 |
 | **RES-03 主实验：RL 同起点对照** | 每任务 GRPO vs NGRPO（必要时 PPO/GAE），单 seed 预检→多 seed 正式，保存全轨迹/独立评测 | RES-02、A2、D1、R4、可回滚 Patch | 三任务 × 两算法 × 三 seed 的**目标矩阵**及实际完成/失败记录 |
 | **RES-04 难度 × 训练机制分析** | 分桶 Reward/Correctness/Advantage、Grad/Ratio/Clip/KL、输出长度、独立质量与成本联合分析 | RES-03（可逐 run 分析）、B0/B1、E0/E1；细粒度 B2 需授权 | 每个难度/任务有观察证据与缺失边界的机制案例 |
-| **RES-05 单变量控制消融** | 分层采样、Reward、NGRPO、DAPO/Dr.GRPO/GSPO 等候选机制，先验证真实现再运行 | RES-04 证据+对照资格+资源审批 | 改动前后匹配 run、预期/实际/负例、独立质量和计算成本 |
-| **RES-06 跨任务归纳与复验** | 多 seed/区间、数据集偏差、经典分类基线、质量-成本、独立保留测试 | RES-03、RES-05 有合格数据；D3/E2/E3 | 分任务 Effect Size、适用/不适用条件、失败研究结论 |
-| **RES-07 实验驱动 Skill** | 编写条件性策略选择规则、证据卡、测试例和“不足证据”拒绝规则 | RES-06 + Skill 协议验收；UI-09 可增强 | `rl-task-strategy/SKILL.md` 草稿→黄金与回放→经复验的版本 |
+| **RES-05 超参稳健性与单变量消融** | **HPO-01** 公平搜索预算/空间 → **HPO-02** 新 Seed 与邻域稳定区间；结合真实瓶颈逐项消融难度采样、Reward、DAPO/Dr.GRPO/GSPO | RES-03/04 合格证据、匹配基线与资源审批；搜索协议可先离线制定 | 候选参数区间、独立确认结果、受控消融、负例与质量/成本对照 |
+| **RES-06 跨数据集迁移与研究归纳** | **TRANSFER-01** 在同类新数据集迁移冻结 Recipe，与默认配置、当地同预算重调参比较；多 Seed、质量/成本、经典分类基线和最终保留测试 | RES-05 合格候选、独立数据集与 D3/E2/E3 | 参数迁移成功/失败边界、数据集专用性、跨任务条件性结论与成本 |
+| **RES-07 Recipe 证据库与实验驱动 Skill** | **RECIPE-01** 将真实 Run 固化为可追溯 Training Recipe、有效范围和失败配置；经迁移复验形成条件性 Skill 规则 | Recipe schema 可先做，正式推荐需要 RES-06 + Skill 验收；UI-09 可增强 | `Experiment Result → Training Recipe → Evidence-backed Rule`，黄金回放与拒绝不充分证据的推荐 |
 
 ### 哪些可并行，哪些不应互相阻塞
 
@@ -80,12 +80,13 @@
 
 ## 6. 现在下一步是什么？
 
-**第一个可执行包**：`RES-00` 中同时但有序领取三个**互不重复**的小任务：
+**根据 2026-12-04 服务器记录，现阶段不再从零重做指标设计或重复 FinQA 冒烟。** 下一项研究优先包以 [统一任务看板](research/TASK_BOARD.md) 为准：
 
-1. `A0`：冻结指标契约和 6-Group 黄金样例（若此前已实现就补可复验证据，不能重做）。
-2. `UI-00`：盘点现有六张图、所有指标、DOM→API→原始字段及缺失来源；只写审计文件、不改训练代码。
-3. `R0`：在已授权的新服务器只读盘点；未有访问权则保持 `BLOCKED`，普通开发机任务照常推进。
+1. **`RUN-EVIDENCE-01`**：先将 392 项测试与六条 FinQA Run 的源码版本、原始评测、配置、Checkpoint/数据哈希、成本和异机恢复情况固化为可追溯证据；当前服务器报告 ≠ GitHub 已独立复验。
+2. **`MECH-FINQA-01`**：对冻结难度桶做 Group/Reward/Advantage → 真实 Actor 证据（若可得）→ 独立 Dev 增益的因果假设分析，尤其检查 NGRPO 非零 Advantage 更高但质量均值领先很小的现象。
+3. **`MATH-BASELINE-01` / `RISK-DATA-AUDIT`**：数学任务先补符号等价 Verifier、SFT dev 和难度；金融分类需防泄漏与传统基线，随后才做相同起点 RL。
+4. **`HPO-01 → HPO-02 → TRANSFER-01 → RECIPE-01`**：先公平调参和独立 Seed/邻域稳健性，后在同任务新数据集迁移，再归档 Recipe/Skill；可先离线撰写 HPO 协议，**不应让超参搜索抢走第一阶段基线/机制分析资源**。
 
-完成这些之后，优先 `A1/A2 + D0/D1` 和 FinQA 官方数据重建，再将 `RES-02` 的 SFT/难度校准作为第一条真实训练研究目标。
+`A0` 数学口径仍需保持一致，`UI-00` 只做 UI 数据来源核查，`UI-02/03` 纯布局不成为新 RL 研究硬前置。缺实际采集的 Actor/成本资料标为 `not_recorded`。
 
-**跟踪/交接只维护 [研究任务看板](research/TASK_BOARD.md)，不要在多份旧文档同时标注相互矛盾的全局“已完成”。** 专项文件内部可记录局部技术证据，但当前整体状态以 Task Board 和真实测试证据为准。
+**跟踪/交接只维护 [任务看板](research/TASK_BOARD.md)，研究与工程任务的完成层级必须按原始文件可复查的证据登记。**
