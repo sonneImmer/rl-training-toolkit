@@ -1,7 +1,7 @@
 # 研究任务看板与 Agent 统一交接（唯一全局状态账本）
 
-> v1.0 · 2026-12-03 · 上级：[研究总控](../RESEARCH_MASTER_PLAN.md)，正式协议：[EXPERIMENT_PROTOCOL](EXPERIMENT_PROTOCOL.md)，验收：[Acceptance-First](../ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。  
-> **状态说明**：下表是根据截至 2026-12-03 的代码/文档**静态审计**建立的待办；**没有在重装服务器上执行新训练/单测/浏览器测试**。已有源码≠已通过本轮新指标契约。文档完成仅为 `SPECIFIED`。
+> v1.1 · 2026-12-04 · 上级：[研究总控](../RESEARCH_MASTER_PLAN.md)，正式协议：[EXPERIMENT_PROTOCOL](EXPERIMENT_PROTOCOL.md)，验收：[Acceptance-First](../ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。  
+> **状态口径**：2026-12-04 服务器实施者已记录 FinQA 的 SFT 难度标定、六条 GRPO/NGRPO 短程配对运行及 392 项测试；详见 `5。**这是服务器端的进展声明与汇总**，并不表示这些代码、Run Manifest、Checkpoint 和逐项测试日志已经同步至本 Git 分支并被仓库独立复验。本文分开标注“服务器报告的执行层级”与“仓库可直接复核的证据”。旧 `4 节为历史记录，不再代表现况。指标设计按已有基础复用，禁止重新定义已验证的计算口径。
 
 ## 0. 唯一任务 ID 与冲突消解
 
@@ -11,47 +11,54 @@
 - **旧 `M0–M6`** 是旧基准实施主线，不复写既有工作。映射：`M0/M1→RES-00/01`、`M2/M3/M5→RES-01..04`、`M4→代码扩展，须沙箱`、`M6→RES-04..06`。
 - 发现专项文档和本看板依赖冲突时，以总控/正式实验协议决定研究顺序，以 Acceptance-First 决定完成证据，以专项源代码决定技术事实；记录冲突及解决方式，不静默改旧数字。
 
-## 1. 全局阶段状态（不能把旧历史打勾到新服务器）
+## 1. 全局阶段状态（最新执行记录与证据边界）
 
-| 阶段 | 当前保守状态 | 关联任务/门禁 | 交付关键证据 | 本轮下一动作 |
+| 阶段 | 截至 2026-12-04 的**实际记录** | 当前仍需完成的验收 | 紧接的最小工作 |
+|---|---|---|---|
+| `RES-00` 研究协议与指标 | **服务器报告：局部 INTEGRATION_VERIFIED**；392 项 Python 测试通过，覆盖黄金指标、Verifier/Reward 和严格比较拒绝案例 | 上传可公开的实现 commit/测试摘要/验收清单，映射旧 A0 契约；UI-00 仅检查 UI→API→源字段，**不重做指标设计** | **RUN-EVIDENCE-01**：现有结果与源码的可追溯归档 |
+| `RES-01` 数据画像与 Verifier | **服务器报告：输入审计有进展**；FinQA 去重、GSM8K/MATH 长度/重合预检、UCI 分类传统基线 | MATH 符号等价黄金案例、UCI 主体/时间泄漏检查；锁定数据与 Reward/Verifier 版本 | 完善 MATH Verifier 与 UCI 泄漏审计 |
+| `RES-02` 任务 SFT 与难度 | **服务器报告：FinQA 难度标定 RUNTIME_VERIFIED（局部）**，1,024 题 × 16 次；MATH 1-Step SFT 冒烟 | FinQA `p0` 标签来源/采样与评估分离审计；MATH 的 Base/SFT dev 和 `p0`；分类的任务内 SFT 基线 | MATH 正式 SFT + 冻结难度 |
+| `RES-03` 同起点 RL 对照 | **服务器报告：FinQA 六条 RUNTIME_VERIFIED（局部）**；两算法 × 三 Seed × 16 Step，Step 8/16 独立 dev | 不是长程 Confirmatory；原始 Run/Checkpoint/独立评测/成本与恢复证据未在该分支直接可查；MATH 和分类 RL 未做 | 保存 FinQA 证据并做难度 × 学习信号分析；继续 MATH |
+| `RES-04` Actor 与机制分析 | **服务器报告：局部 INTEGRATION_VERIFIED**；Actor 路径、补丁回滚、CPU 张量探针 | NPU 埋点开关数值不变性、真实 Ratio/Clip/Grad 关联、RL-Insight Step 成本；当前不能把全局 Grad Norm 归因于困难桶 | **MECH-FINQA-01**：诊断 NGRPO 额外 Advantage 与实际质量的关系 |
+| `RES-05` 超参选择、稳定区间与机制消融 | **TODO** | `HPO-01` 搜索预算/空间协议 → `HPO-02` 多 Seed + 邻域扰动；机制消融按真实瓶颈选择 | 先写公平 HPO 预注册，再获批资源 |
+| `RES-06` 跨数据集迁移与归纳 | **TODO** | `TRANSFER-01` 同任务新数据集复验与重调参基线；质量/成本/失败边界 | 等候合格的同任务基线与候选 Recipe |
+| `RES-07` Recipe 与研究 Skill | **TODO**；历史 Skill 草稿不代表正式规则 | `RECIPE-01` 统一证据库；多数据集复验后才发布 `rl-task-strategy/SKILL.md` | 可先规定 Recipe schema，不提前宣称最优 |
+
+**核验规则**：上述“RUNTIME_VERIFIED/INTEGRATION_VERIFIED”仅复述服务器 `5 节的报告；未在本次 Git 更新中独立复算，不自动升级为“GitHub 已复核”。在 `RUN-EVIDENCE-01` 完成前，缺少 SHA/独立原始文件的具体记录要标记 `server_reported/pending_repo_evidence`。未在仓库提交的重装服务器实现不能假设已存在于 `main` 源码。
+
+**任务主次**：A0 数学语义与黄金 Oracle 保留，但已实现的部分只补来源和回归；UI-00 只做字段/来源展示映射。UI-02/03 纯布局调整降为支持任务。指标正确性或真实数据采集缺口属于阻断项，UI 美化不是阻断 RL 运行的前置。
+
+## 2. 任务领取顺序：先形成研究证据，再扩展搜索和 UI
+
+| 优先级 | 唯一工单 | 依赖 | Agent 下一项可执行工作 | 完成证据 |
 |---|---|---|---|---|
-| `RES-00` 研究协议与指标审计 | `SPECIFIED；验证待执行` | `A0`、`UI-00`、`D1`，`R0` 可并行 | frozen protocol、metric inventory、黄金测试、比较资格 | **从 A0 或 UI-00 中只认领一个小任务** |
-| `RES-01` 三任务数据画像 | `BLOCKED/待数据恢复` | `A1/A2`、`D0`、`R1/R2` | 官方来源、split/泄漏/许可、Verifier、Reward、难度覆盖 | 核对 FinQA 与 MATH 的数据/等价验证 |
-| `RES-02` Base/SFT/难度标定 | `BLOCKED/待新 SFT` | `R3`、A3 难度契约 | 每任务 Base/SFT hash、dev、`p0` 采样、备份恢复 | 先完成 SFT EOS/Checkpoint 冒烟 |
-| `RES-03` GRPO/NGRPO 主实验 | `BLOCKED/未启动` | `R4`、`D1/D2`、`A2` | Pilot→多 seed、独立评测、全量审计 Run | 先 FinQA 1 Step、再同任务 Pilot |
-| `RES-04` 机制/梯度研究 | `TODO；部分旧基础代码` | `B0/B1/B2`、`E0/E1`、`UI-07` | 实录 Actor Loss/Clip/Ratio、分层证据 | B0 新镜像实现核对，B1 离线公式测试 |
-| `RES-05` 单变量消融 | `TODO；无新实验` | `D2`、`B3/B4` | 改动配置 diff、质量/计算成本和负例 | 由 Pilot 选择真实瓶颈后才能提出 |
-| `RES-06` 跨任务归纳 | `TODO；无复验` | `D3`、`E2/E3` | 每任务 Δ(SFT) 、多 seed、误差/失败/成本 | 先完成 RES-03 合格对照 |
-| `RES-07` 实证 Skill | `TODO；仅旧不成熟 Skill 草稿` | `D3`、`E2`、`UI-09`、[Skill 规范](SKILL_EVIDENCE_SPEC.md) | 有条件与不适用边界的 Skill + 黄金回放 | 禁止按未经校准阈值直接生成推荐 |
+| **P0** | **`RUN-EVIDENCE-01`** | 现有 FinQA 服务器记录；访问授权 | 把六次配对运行、392 项测试、SFT 标定的 git/镜像/数据/Reward/Verifier/SFT/Checkpoint SHA、命令与 Exit Code、独立评测及成本的**脱敏清单**固化；验证非模型 evidence bundle 和异机 checkpoint 恢复（若未做标待验） | 可从 manifest 定位实际工件/复算指标，保存失败与“未上传”列表；不可把同机恢复说成异机恢复 |
+| **P0** | **`MECH-FINQA-01`** | FinQA 可信 Rollout / `p0`；Actor 数据不足时分层进行 | 以**冻结难度桶**分别分析 GRPO/NGRPO 全错/正误混合、Reward 可区分、非零 Advantage 与独立 dev 改善；区分观测相关性/真实梯度证据 | 分桶分子/分母、每 seed 效果、反例与缺失项；未采集 NPU Actor 时标 `not_recorded` |
+| **P0** | **`MATH-BASELINE-01`** | MATH 数据及验证器预检 | 补符号等价黄金/错误注入、Base/SFT 完整 dev 对照、冻结 `p0`/难度桶与版本清单；完成才启动同起点 GRPO/NGRPO | 解析错误、等价复核、Checkpoint/数据 SHA、独立 dev、难度覆盖 |
+| **P0** | **`RISK-DATA-AUDIT`** | 既有 UCI 数据及类别定义 | 主体/时间泄漏审查、类别/阈值分层、传统分类基线复验 | 未泄漏的切分与混淆矩阵、F2/PR-AUC、版本和否定样例 |
+| **P1** | `ACTOR-NPU-01`（B2/E0） | Actor 补丁 CPU 探针、NPU 授权 | 实测埋点开关一致性、Ratio/Clip/Grad 来源与 RL-Insight Step 成本归因 | 实际 NPU 日志、成本覆盖和可回滚测试；不从 Advantage 反推梯度 |
+| **P1** | `HPO-01`（RES-05） | 匹配的 SFT/RL 基线、HPO 预算许可 | 冻结任务内搜索空间、算法公平预算、Dev/确认集/Seed/主要指标、早停和失败条件 | 预注册搜索协议及其机器可读配置；未搜索前不标“最佳” |
+| **P1** | `HPO-02`（RES-05） | HPO-01，初选候选配置 | 独立 Seed 复验、邻域参数扰动与预算/质量成本对照 | 稳定区间、分 Seed 效果与失败范围；不从单一峰值推荐最优点 |
+| **P2** | `TRANSFER-01`（RES-06） | 合格的 HPO-02 + 第二个同任务数据集 | 冻结来源数据集 Recipe 到新数据集；与默认配置和当地等预算调参结果比较 | 区分可迁移/数据集专用/失败，并报告任务专属模型/SFT 差异 |
+| **P2** | `RECIPE-01`（RES-07） | 可验证 run；正式推荐须 RES-06 证据 | 汇总 `Experiment Result → Training Recipe → Evidence-backed Rule`；先允许探索性 Recipe 入库，正式规则经过跨任务/数据集门禁 | Schema、版本/来源、质量/成本/Seed、反例与 Skill 黄金回放 |
+| **支持** | `A0/A1/A2`、`UI-00..09`、`D0/D1`、`R0..R5`、`B/E` | 对应指标/功能实际缺口 | 先查是否已经实装并验收；修缺口而非重复造轮子；UI-00 只盘点显示链；UI-02/03 延后 | 每项仍需 Acceptance-First 原证据与回滚，不能凭服务器报告直接打勾 |
 
-`BLOCKED` 在上表表示当前没有新服务器已确认的前置证据，并非断言服务器硬件损坏。`TODO` 不是未编写任何旧源码。
+**推荐优先级解释**：`RUN-EVIDENCE-01` 是避免丢失与解释 FinQA 结论的必要条件；`MECH-FINQA-01` 可在证据齐全后直接开展。MATH 与 UCI 审计可以另开分支并行。`HPO-01` 可以先完成**不消耗 NPU 的协议**；`HPO-02` 不应取代 MATH 和 FinQA 的可靠基线。`UI-00` 不再作为实验启动的通用前置；UI 遵守 [专项计划](../DASHBOARD_FIVE_MODULES_AGENT_PLAN.md)。
 
-## 2. 近期开工队列（可并行大方向，但每个 Agent 一次一项）
+### 2.1 新增四项研究子任务的边界（不新设 RES-08）
 
-| 优先序 | 工单 ID | 前置 | 可执行最小任务 | 严格交付/验收 | 不允许干的事 |
-|---|---|---|---|---|---|
-| P0 | `A0-METRIC-AUDIT` | 仓库即可 | 冻结 Group/Reward/Advantage 统计字典，验证黄金 fixture 映射（含 UID/分母/未评估） | 指标字典 + 实际单测/预期对比；若没运行显示 `SPECIFIED` | 把旧 `effective_group_ratio` 改名当新 Reward 可区分率 |
-| P0 | `UI-00` | 仓库即可 | 六张曲线和全部底层字段清单；DOM→API→Raw 来源链 | `docs/dashboard/METRIC_INVENTORY.md` 等三个审计文档 | 立即删除/重写旧 UI 或启动训练 |
-| P0 | `R0` | 需要授权新服务器 | 只读 NPU/磁盘/镜像/模型/网卡盘点 | 脱敏环境清单+遗失资产矩阵+日志/Exit Code | 擅自格式化磁盘/开始长训练 |
-| P0 | `A1-VERIFY-CONTRACT` | A0 | FinQA+GSM8K 统一验证与 Reward 数据契约 | Verifier 异常/策略切换/Reward 上限黄金测试 | unknown→错误/零 Reward |
-| P0 | `D0-DATA-AUDIT` | A1，可先审计协议 | 来源、license、split 哈希、重复/泄漏审查 | 每数据集 manifest + 负例测试 | 测试集参与采样/调参 |
-| P0 | `A2-GROUP-ORACLE` | A1 | 6 Group `1/4`、`3/5`、`2/4` 及边界/缺失断言 | 实际 `pytest`、独立 Oracle、API/CSV 待完成项 | 用模型 Reward 推断 correctness/gradient |
-| P0 | `R1/R2` | R0 | 镜像/verl/patch + 官方数据恢复 | 镜像与版本记录 + 数据/Reward hash + 可运行预检 | 复用旧环境结果作为新 run |
-| P0 | `D1-COMPARE-CONTRACT` | D0/A2 | 数据、SFT hash、seed/预算可比性判定 | 变更任一关键条件后拒绝“严格可比” | 把不同任务直接按 Accuracy 排名 |
-| P1 | `RES-02-FIRST-SFT` | R0–R3 + 数据验收 | 首条 FinQA Base/SFT 与固定难度成功率（不能跳过数据） | 可恢复 SFT checkpoint、`p0` 来源/不确定区间、独立 dev | 不保存 checkpoint / 用训练成功率称绝对难度 |
-| P1 | `RES-03-FIRST-RL` | 首条 SFT、A2/D1、R4 | FinQA GRPO/NGRPO 各 1 Step Smoke → Pilot | Run Manifest、Advantage/Group 证据、dev/成本 | 把单 seed/150 Step 当算法胜负 |
-| P1 | `B0/B1` | 源码、真实 verl 环境用于 B0 | 实际 Loss 路径审计 + 小张量公式 Oracle | Loss/Clip/Mask 计算与可用性证明 | 在无 Actor 数据时伪造 Token 梯度 |
-| P1 | `UI-01..05` | UI-00；UI-04 需 A2 | 五模块展示、Registry、难度版本与缺失状态 | 真实单测+浏览器+旧 API 回归 | 用“0”表示“未记录” |
-| P2 | `B2..B4, E0..E3, UI-06..09` | 根据专项门禁 | 真实 Actor/质量/成本对照及展示 | 带版本与来源的证据，UI 独立评测 | 在未授权服务器上运行埋点长训练 |
-| P2 | `RES-05..07` | RES-03/04/06 的合格实验 | 消融、多 seed 跨任务归纳、Skill | 数据支持的机制/负例/复验测试 | 经验阈值当公理 |
+- **`HPO-01`：搜索设计**（RES-05）。输入：任务、冻结模型/SFT、数据与 Reward、独立指标、当前 GRPO/NGRPO 基线；执行：确定 `learning_rate`、`rollout.n`、KL、batch、长度、采样/Reward 等的**阶段性搜索空间**，避免在有限 NPU 预算下盲目全网格；算法享有相同的调参试验数/Token 或 NPU 预算并另外报告真正消耗；事先定义 seed 与评测选择协议。输出：`hpo_protocol.yaml`（建议路径）、配置对比表、资源上限和失败/停止门禁。DoD：可验证各候选仅改变声明变量，留有独立确认数据或 Seed；不反复在最终 test 调参。
+- **`HPO-02`：稳健性区间**（RES-05）。输入：HPO-01 冻结的候选和环境；执行：从未用于选择候选的 Seed 开始，在附近参数点扰动，报告均值/差异范围/方差与 Token/NPU-hour，并检查数据难度子群收益。输出：`parameter_robustness_report` 与失败配置。DoD：明确实验适用模型与预算，不以点估计最高值声称稳定；NPU/评测来源可复查。
+- **`TRANSFER-01`：跨数据集验证**（RES-06）。输入：在来源数据集冻结的 Recipe、**相同任务类型**的新数据集；执行：在新数据上按相同预算评估来源 Recipe、默认 Recipe、当地重新调优 Recipe，控制模型及该数据任务的 SFT 起点和 Reward/Verifier；明确移植的是超参数/策略而非混用来源任务的 Checkpoint。输出：`transfer_report` 和失败边界。DoD：不只用一个数据集代表整个任务；不同任务指标不直接平均，不允许测试集调参。
+- **`RECIPE-01`：可追溯证据包**（RES-07）。输入：每次合格 Run 的 Manifest、训练配置、难度/Group/Actor、独立 Dev/Test、Seed/成本与失败；执行：生成不可变 Recipe + 验证状态（`exploratory / tested_condition / transfer_validated / inconclusive`），引用原始 run/hash 和适用边界。输出：Recipe schema、样例与检索/回放验收；Skill 仅基于证据建议下一项受控实验。DoD：缺真实数据一律 `not_recorded`；单数据集候选不能写成跨任务最佳策略。
 
-**执行选择规则**：优先 `A0-METRIC-AUDIT` 或 `UI-00` 之一；如果新服务器授权已就绪，`R0` 是独立并行任务，不要求先完成 Dashboard。上述建议不是强制先花几周改 UI，研究的首个实跑目标始终是 **FinQA Base/SFT → 同起点 GRPO/NGRPO**。
+**阶段出口**：RES-05 有公平 HPO、稳定区间与明确机制消融；RES-06 至少一条同任务新数据集迁移/失败案例和成本边界；RES-07 有 Recipe 证据库及经过回放验收的条件性 Skill。
 
 ## 3. Agent 每次交付强制字段
 
 ```yaml
-task_id: A0-METRIC-AUDIT
-research_stage: RES-00
+task_id: RUN-EVIDENCE-01
+research_stage: RES-03
 head_sha: "<git SHA read before modification>"
 branch: "<actual branch>"
 result_status: "SPECIFIED | UNIT_VERIFIED | INTEGRATION_VERIFIED | RUNTIME_VERIFIED | FAILED | BLOCKED | INCONCLUSIVE"
@@ -66,18 +73,18 @@ expected_vs_actual:
   actual: null
 blocking_reasons: []
 evidence_manifest: null
-next_one_task: UI-00
+next_one_task: MECH-FINQA-01
 ```
 
 只有真实执行过的检查才可以填退出码、`passed` 和证据。成功时必须能从当前仓库 hash、原始样本/数据版本/真实模型与日志复算；测试失败不可隐藏。若本次只提交文档，只能写“文档规范落地”，不能升级研究或训练验收级别。
 
-## 4. 本轮文档重组记录
+## 4. 历史文档重组记录（不是当前实验状态）
 
 | 日期 | 事件 | 实际范围 | 实验状态 |
 |---|---|---|---|
 | 2026-12-03 | 建立唯一总控计划、正式实验协议、任务看板与 Skill 证据规范；旧专项文档仅加入口指引 | **文档组织**，未修改 verl/Trainer、指标计算或 Dashboard 代码 | 新服务器没有新训练结果；全部新 Run 为待执行 |
 
-后续 Agent 在这里追加真实任务事件和 Commit/证据路径；不可把计划创建当作 `RUNTIME_VERIFIED`，不可自动把旧文档中的`已完成`转换成当前状态。迁移和恢复操作先校验版本，保护旧引用。
+后续 Agent 在 `6 节`追加真实任务事件和 Commit/证据路径；不可把计划创建当作 `RUNTIME_VERIFIED`，不可自动把旧文档中的“已完成”转换成当前状态。迁移和恢复操作先校验版本，保护旧引用。
 
 ## 5. 实跑交接（2026-12-04，UTC+8）
 
@@ -103,3 +110,11 @@ next_one_task: UI-00
 Step 16 的配对差异均值为 +0.38 个百分点，Seed 间样本标准差为 0.77 个百分点。非零 Advantage 组覆盖为 GRPO 248/384、NGRPO 336/384。结论范围限于本次 FinQA 训练池和 16 步预算，跨任务复验仍待完成。成本现有 Trainer 日志和整机采样，Step 级 NPU 小时归因待验。
 
 首条矩阵运行曾因预检工具版本不一致退出 2。修复后重新通过预检、训练和独立评测。FinQA Pilot 的非模型证据包已在同机恢复。以上汇总依据服务器端的容器退出记录、checkpoint 目录、配对汇总和测试日志。
+
+## 6. 2026-12-04 任务看板审查与变更记录
+
+- **更正状态**：`1` 由 2026-12-03 静态“全阻断”改为 2026-12-04 分任务/分数据集状态；保留 `5` 所有服务器原始汇报和 FinQA 逐 Seed 数字不变；这些数字本轮仍属 `server_reported/pending_repo_evidence`。
+- **合并而非删除**：A0 数学口径仍由原验收文件负责；UI-00 仅审核 DOM→API→源字段与缺失状态；不另建第二套指标计算器；A1/A2 的既有测试先复用真实源码证据。
+- **降低 UI 美化优先级**：不允许 UI-02/03 阻塞独立评测、Checkpoint 保存、原始 Rollout 或跨任务实验；UI 真实指标来源/缺失状态仍需单测验收。
+- **新增四个子任务**：`HPO-01`、`HPO-02`、`TRANSFER-01`、`RECIPE-01`，归属已有 RES-05～07，未新增 RES 阶段。
+- **近期优先动作**：`RUN-EVIDENCE-01` → `MECH-FINQA-01`；`MATH-BASELINE-01` 和 `RISK-DATA-AUDIT` 可并行。实际进展需附命令、退出码、版本 SHA、证据路径；此次仅修改文档，不等于这些任务已通过。
