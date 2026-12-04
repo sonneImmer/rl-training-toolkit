@@ -51,6 +51,33 @@
 - **确认性统计**：预注册主指标、比较的 seed 配对方式、效果定义；汇总每任务分 seed Δ、均值/分布/不确定区间、失败运行。三个 Seed 是起步的重复，不保证任何效果达到统计显著；避免从其中一条最好曲线挑结论。
 - **PPO/GAE**：待 Critic 路径与资源门禁通过后增加单独对照，不包含初始 18 次。不要按 GRPO 的混合组率直接评判 PPO 是否“零梯度”。
 
+## 4.1 RES-05～07：超参搜索、稳定性、参数迁移与 Recipe 协议（2026-12-04 补充）
+
+以下均为**待执行的研究任务**，不得将 FinQA 的 16-Step GRPO/NGRPO 配对结果冒充超参搜索或长程收敛结论。对应唯一工单见 [任务看板](TASK_BOARD.md)：`HPO-01`、`HPO-02`、`TRANSFER-01`、`RECIPE-01`。
+
+**HPO-01：搜索协议先于搜索结果。**
+- 固定任务/数据版本、任务专属 SFT 起点、Reward/Verifier/Prompt/解码与主 dev 指标；为学习率、Rollout Group Size、Batch、KL、序列长度/难度采样定义**有界、分阶段、带假设的搜索空间**，不在第一轮盲目全组合网格。
+- GRPO/NGRPO 搜索次数、累计生成 Token 或总 NPU-hour 采用共同可核对预算；同时报告实际用掉的 Token、重试/过滤/Actor 额外开销；**算法原生超参不必强行同值**，但比较其调参机会/预算必须公平。
+- 在查看结果前冻结搜索策略、Seed/采样预算、early-stop/失败规则及候选选择标准；选择数据/Seed 与后续确认性数据/Seed 分离，test 仅作为冻结后最终评估。不根据反复看 dev 曲线而对同一 dev 作无限轮选择却宣称独立性。
+- 输出版本化 `hpo_protocol.yaml` 与受控 trial manifests，含 trial ID、配置差异、每轮失败及实际预算；**完成协议**不能标称找到了较优参数。
+
+**HPO-02：稳健性不是拿到最高分的那个点。**
+- 用未参与 HPO 选择的 Seed/确认集验证候选，围绕关键参数做邻域扰动；报告性能均值/分 Seed 波动、置信/不确定区间、难度分桶效果、KL/Ratio/Clip/Grad 健康、Token/NPU-hour 与失败率。
+- 识别可接受的**稳定参数区间**，不只记录单点 `argmax(dev_score)`；3 个 Seed 是有限重复，不保证显著性。对未覆盖的区间显式标 `not_tested`，不外推。
+- 与固定默认配置、算法内公平搜索结果和必要的 continued SFT 参照对照；提出机制因果判断时另立单变量 `ABLATION`，不能把 HPO 筛出的相关性说成因果结论。
+
+**TRANSFER-01：同任务新数据集的参数迁移。**
+- 将在来源数据集完成 HPO-02 并冻结的 Recipe，**仅移植配置/策略**到同任务类型的新数据集；新数据应独立建任务专属 SFT/Verifier/Reward、标注难度、控制模型/预算和解码；不直接使用来源数据集的 SFT checkpoint 来伪装同起点。
+- 在目标数据上同时评估：`source_recipe`、`default_recipe`、`target_tuned_recipe`（目标数据相同 HPO 预算），按事先约定的确认/最终保留集比较，记录参数迁移差异、任务内质量、分层效果、成本及失败。
+- 至少一组同类数据集的成功或失败迁移案例才能讨论“任务级参数”；不同任务的任务分数不能直接平均。若缺第二个数据集，诚实标 `generalization_unverified`。
+
+**RECIPE-01：实验记录 → 可复用证据库。**
+- 每次真实 Trial/Run 不可变保存 `task/dataset/split_sha/model/SFT_hash/algorithm_impl/reward/verifier/seed/hyperparameters/budget`、难度画像、组信号/Actor 证据、独立评测、成本、失败/缺失与各 Artifact SHA。
+- 区分 `exploratory`、`tested_condition`、`transfer_validated`、`inconclusive`；即使暂时只有 FinQA 单数据集证据也可生成 **探索性 Recipe**，但不能升级为跨任务/数据集最优规则。
+- 完整字段/拒绝逻辑与 Skill 输出由 [SKILL_EVIDENCE_SPEC.md](SKILL_EVIDENCE_SPEC.md) 统一规定，避免建立另一套不一致的数据契约；自动化仅生成有证据的候选干预和下一项可证伪实验，不直接替用户选择或执行昂贵训练。
+
+**一致性验收**：每次超参实验必须明确 `search/confirm/holdout` 数据与 Seed 的身份、检查点选择规则、改变了什么变量、预算消耗及硬件/软件版本；缺分子分母/模型 Hash/实验来源的字段用 `not_recorded` 或 `inconclusive`，不能补零或编造；失败 Trial 必须入账，禁止“只留赢家”。
+
 ## 5. 五类必须观察的参数、来源、界限
 
 | 类别 | 关键指标 | 需要回答的实验问题 | 可得性规则 |
