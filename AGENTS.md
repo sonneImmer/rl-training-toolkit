@@ -52,18 +52,17 @@
 - 每次实验都固定训练/验证/保留测试 split、数据及 Prompt 哈希、Verifier/Reward/算法版本、初始化权重、seed、资源与预算；测试集不得调参或泄漏进训练。
 - 优化结论拆成**模型质量、有效学习信号、端到端效率、资源占用**四项，单独给证据。
 
-## 新任务优先序：跨任务研究优先于 Dashboard 美化
+## 新任务优先序（执行前必须读取最新任务看板）
 
-当前由 [任务看板](docs/research/TASK_BOARD.md) 指派唯一小任务，依赖/验证以 [研究总控](docs/RESEARCH_MASTER_PLAN.md) 为准：
+**2026-12-04 状态更新**：以 [research/TASK_BOARD.md](docs/research/TASK_BOARD.md) `1/2/5/6 的最新实跑记录和证据状态为准。FinQA 服务器报告已有 SFT 难度标定与 **GRPO/NGRPO × 3 Seed × 16 Step** 六次短程运行；**本分支没有完整原始 Run/Test/Checkpoint 证据供仓库独立复验**，不得把服务器报告视为已完成整个 RES-03。
 
-1. **RES-00**：先 A0 指标契约与 UI-00 源字段审计；独立并行 R0 服务器只读盘点。
-2. **RES-01**：A1/A2 和 D0/D1，获得 FinQA、数学、金融风险识别的受控数据/Reward/难度与比较资格。
-3. **RES-02**：经 R0–R3 门禁恢复新任务 Base/SFT，冻结任务专属 SFT Hash 与 p0 难度校准。
-4. **RES-03**：优先 FinQA 与数学 GRPO/NGRPO 同起点 Pilot，然后有依据地扩展到三任务多 seed 正式研究。
-5. **RES-04～RES-06**：B/E 的真实更新与成本诊断、单变量消融、跨任务独立评测和负例。
-6. **RES-07**：仅在真实研究证据足够后形成 `rl-task-strategy/SKILL.md` 和黄金回放。
+1. **P0 `RUN-EVIDENCE-01`**：保存、核验 FinQA 六次 Run、392 项测试及难度标定的 git/data/模型/Checkpoint SHA、来源、Exit Code、独立评测和恢复证据。真实 NPU/模型产物留私有安全存储。
+2. **P0 `MECH-FINQA-01`**：按冻结难度桶分析 GRPO/NGRPO 的 Correctness/Reward/Advantage 与独立 Dev 差异；真实 Actor 证据不足明确标 `not_recorded`。
+3. **并行 `MATH-BASELINE-01` / `RISK-DATA-AUDIT`**：先补数学符号等价/SFT/p0 和分类数据泄漏，随后推进相同 SFT 起点的 RL 对照。
+4. **RES-05 `HPO-01 → HPO-02`**：先公平搜索协议，再新 Seed/邻域稳定区间；RES-06 `TRANSFER-01` 同任务新数据集参数迁移；RES-07 `RECIPE-01` 实验配置证据归档并形成条件性 Skill。
+5. 现有 **A0/A1/A2** 原语义与黄金验收保留，但已设计/实现部分不能重复造轮子。**UI-00** 只核验前端来源映射，**UI-02/03** 纯布局降为支持任务，不能阻碍研究数据生产。R0–R5 环境门禁和 B/E 真实埋点验收仍遵守原专项计划。
 
-**UI-00～UI-09 是服务研究的工具任务，不是阻止训练的单一总线。** 原 M0–M6 仅在 [历史基准计划](docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md) 中保留原义，不能替换 RES 主线。若任务已实装，先核对测试与证据，不重复开发。注意旧 Acceptance 文档 A3 与 ABDE 文档 A3 同名异义，使用看板中的 `AC-A3-E2E` / `ABDE-A3-HEALTH` 唯一别名。
+原 **M0–M6** 仅为历史基准计划编号；所有完成状态必须附实际 SHA、命令、退出码和证据路径。读取并更新任务看板的交接记录，不同时维护多套不一致的全局状态。
 
 ## 工程安全与操作边界
 
