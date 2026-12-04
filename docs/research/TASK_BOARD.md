@@ -78,3 +78,28 @@ next_one_task: UI-00
 | 2026-12-03 | 建立唯一总控计划、正式实验协议、任务看板与 Skill 证据规范；旧专项文档仅加入口指引 | **文档组织**，未修改 verl/Trainer、指标计算或 Dashboard 代码 | 新服务器没有新训练结果；全部新 Run 为待执行 |
 
 后续 Agent 在这里追加真实任务事件和 Commit/证据路径；不可把计划创建当作 `RUNTIME_VERIFIED`，不可自动把旧文档中的`已完成`转换成当前状态。迁移和恢复操作先校验版本，保护旧引用。
+
+## 5. 实跑交接（2026-12-04，UTC+8）
+
+| 阶段 | 本轮状态 | 已核验结果与剩余工作 |
+|---|---|---|
+| RES-00 | `INTEGRATION_VERIFIED`（局部） | 服务器实施版本的 Python 套件 392 项通过，覆盖指标黄金样例、验证契约和严格比较拒绝用例。 |
+| RES-01 | `INTEGRATION_VERIFIED`（输入审计） | FinQA 恢复版已过滤 1 条跨 train/dev 重复的完整 Prompt。GSM8K 官方训练侧抽样推理为 29/32。PRM800K 的 MATH 扩展训练切分与 MATH-500 的 ID 和规范化题面重合均为 0，训练切分内部移除 2 条重复记录。MATH 数据长度预检通过，符号等价完整验收待补。UCI 破产 dev 的 Logistic Regression / 梯度提升 F2 分别为 0.2144 / 0.5628，主体和时间泄漏审查待补。 |
+| RES-02 | `RUNTIME_VERIFIED`（FinQA 标定、MATH 冒烟） | 冻结 FinQA SFT Step 50 对 1,024 道训练题各采样 16 次，完整正确 3,921/16,384。五桶样本数依次为 613、95、155、67、94。MATH 1 步 SFT 已退出 0 并保存 checkpoint，任务专属完整 Base/SFT dev 对照与难度标定待做。 |
+| RES-03 | `RUNTIME_VERIFIED`（FinQA 六条配对运行） | 两种算法 × 三个 Seed 均完成 16 步，保存并独立评测 Step 8、16。该阶段的数学和风险识别 RL 对照待做。 |
+| RES-04 | `INTEGRATION_VERIFIED`（离线验证） | 已核对运行镜像的 verl Actor 路径。Actor 补丁应用、回滚及 CPU 张量探针通过。真实 NPU 埋点开关一致性、开销和 RL-Insight Step 级成本归因待验。 |
+| RES-05 至 RES-07 | `TODO` | 单变量消融、跨任务复验、异机 checkpoint 恢复和正式 Skill 发布验收待做。 |
+
+### FinQA 配对结果
+
+扩展训练池包含冻结难度的 160 道题，排除先前 Pilot 用过的 32 道题。两个算法使用同一 SFT 起点。逐 Seed 核验了每步训练题目集合以及 dev 数据哈希与解码配置。六次训练和十二次 checkpoint dev 评测均退出 0。主指标是独立 dev 的完整正确数，分母均为 883，SFT 起点为 275/883。保留 test 未运行模型评测。
+
+| Seed | GRPO Step 8 | NGRPO Step 8 | GRPO Step 16 | NGRPO Step 16 | Step 16 差值（NGRPO − GRPO） |
+|---|---:|---:|---:|---:|---:|
+| 42 | 282 | 282 | 283 | 284 | +1 |
+| 43 | 294 | 290 | 291 | 302 | +11 |
+| 44 | 293 | 294 | 299 | 297 | −2 |
+
+Step 16 的配对差异均值为 +0.38 个百分点，Seed 间样本标准差为 0.77 个百分点。非零 Advantage 组覆盖为 GRPO 248/384、NGRPO 336/384。结论范围限于本次 FinQA 训练池和 16 步预算，跨任务复验仍待完成。成本现有 Trainer 日志和整机采样，Step 级 NPU 小时归因待验。
+
+首条矩阵运行曾因预检工具版本不一致退出 2。修复后重新通过预检、训练和独立评测。FinQA Pilot 的非模型证据包已在同机恢复。以上汇总依据服务器端的容器退出记录、checkpoint 目录、配对汇总和测试日志。
