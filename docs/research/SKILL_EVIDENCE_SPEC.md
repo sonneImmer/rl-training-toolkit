@@ -37,6 +37,25 @@
 
 字段值为 `null` 在此**仅作格式示例**；在无来源的真实输出中必须伴随 `missing_reason`，不能伪装数值 0 或测量值。风险分类的 `task.type`、正负类/阈值/PR-AUC/F2 和传统模型基线需要专属适配；不能套用 FinQA 的答案指标。数学符号等价验证需经特殊黄金测试。
 
+## 2.1 Training Recipe 证据包：先保存实验条件，再决定是否可推荐
+
+`RECIPE-01` 不新建一套与 `rl-task-profile/v1` 冲突的指标语义；它对已有 profile 添加**实验搜索与迁移证据**，保存不可变版本 `training-recipe/v1`：
+
+| 字段组 | 必需内容 |
+|---|---|
+| `recipe_id/version/status` | `exploratory / tested_condition / transfer_validated / inconclusive`；状态不能凭一次最高 Dev 分数自动升级 |
+| `applicability` | 任务类型、**来源数据集 SHA 与目标数据条件**、模型/Tokenizer/SFT hash、难度分布、Reward/Verifier/算法实现版本 |
+| `configuration` | 参数、学习率/Group/Batch/KL/长度/难度采样、相对于 baseline 的配置 diff、训练/采样预算 |
+| `search_evidence` | `HPO-01` 搜索空间、Trial 总数、失败 Trial、实际调参预算、用于选择的 dev 与 Seed |
+| `robustness_evidence` | `HPO-02` 新 Seed/确认集、邻域扰动、可信区间或原始波动、稳定区间与代价 |
+| `transfer_evidence` | `TRANSFER-01` 的来源/目标数据和差异、默认配置/来源 Recipe/目标调参基线、未迁移或迁移失败的反例 |
+| `learning_and_quality` | 冻结难度、Reward/Advantage、真实 Actor 证据（可缺但标缺失）、独立 Dev/Test（与训练 Reward 分离） |
+| `cost_and_provenance` | 实际生成 Token、NPU-hour/无法归因原因、Run/Checkpoint/版本 Hash、原始可恢复 Artifact 引用 |
+
+**推荐规则**：当前只有 FinQA 一组数据的配对短程实验时可以形成 `exploratory` 的 Recipe，但不能称其为“金融推理最佳超参”。对新数据集输出 `candidate_action + required_validation`；仅在匹配条件和迁移复验充分时报告 `supported_for_tested_condition`。`test` 不参与 HPO 的选择或多轮策略调整。
+
+**交付路径建议**：`artifacts/recipes/<recipe_id>/recipe.json`（仅小型脱敏摘要可入 Git）、`references/recipe_index.md`、`references/transfer_cases.md`；真实训练日志、完整 Rollout、权重及受限数据留在授权的私有存储。缺 Run Manifest/数据哈希、独立评测或真实成本时字段标 `not_recorded`，不能生成假的准确率、低开销或稳定性结论。
+
 ## 3. Skill 的八步工作流程
 
 1. 校验任务身份、数据/split 与模型版本、实验资格（参照 D0/D1）。
@@ -83,6 +102,8 @@
 | SK-06 | 比较两条 Run 的 SFT checkpoint hash 不同 | `not_strictly_comparable` 并指出差异；可看探索性曲线 | 给出严格算法胜负 |
 | SK-07 | 无新服务器 Trace 或额外 PPO Critic 成本 | 成本不可评估/证据不足 | 合成 NPU-hours 或“效率提升” |
 | SK-08 | 二者多 seed 同条件，某指标提升而另一指标退化 | 分任务、分指标列效果、风险与权衡，下一步实验 | 合并成一个“最优算法”标签 |
+| SK-09 | 单数据集的 Dev 最佳超参、没有新 Seed/邻域扰动 | `exploratory` / `generalization_unverified`，提出 HPO-02 | 宣称最佳稳定超参 |
+| SK-10 | 来源数据 Recipe 在新同类型数据集退化，而当地调参优于来源 | 保存 `transfer_failed` 案例、数据条件与确认性证据 | 悄悄丢弃失败记录或称任务级通用参数 |
 
 测试使用**人工设计的反例 + 历史小型匿名化合法记录 + 冻结的新实验回放**；需要有确定 expected vs actual 和可读取的自动评估 JSON，未实际执行测试不得写 `passed=true`。
 
@@ -102,4 +123,4 @@ skills/rl-task-strategy/
     cases.json             # 人工反例和真实脱敏回放
 ```
 
-**发布验收**：每条规则有证据与反例、所有 `SK-01..08` 通过、在未见过的独立任务/切分上不产生无依据肯定结论；不存在推荐时应输出下一最小可验证实验，而不是编造训练效果。Skill 文件不是后台自动优化器，也不可以代替用户作最终研究决策。
+**发布验收**：每条规则有证据与反例、所有 `SK-01..10` 通过、在未见过的独立任务/切分上不产生无依据肯定结论；不存在推荐时应输出下一最小可验证实验，而不是编造训练效果。Skill 文件不是后台自动优化器，也不可以代替用户作最终研究决策。
