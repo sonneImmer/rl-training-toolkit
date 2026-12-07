@@ -1,0 +1,12 @@
+FROM openpangu-72b-2512-postrain:v1
+
+# This Ascend vLLM build has a development version below 0.7.0 in its package
+# metadata. Ray processes without visible NPUs must still import rollout types.
+RUN python3 -c 'from pathlib import Path; p = Path("/workspace/verl/verl/third_party/vllm/__init__.py"); s = p.read_text(); old = "elif is_npu_available:"; new = "elif is_npu_available or package_version == \"0.1.dev9968+g1be17d4f2.empty\":"; assert s.count(old) == 1, "unexpected VERL vLLM compatibility guard"; p.write_text(s.replace(old, new))'
+
+# Match the publisher's attention fix for models with equal Q/K and V head size.
+RUN python3 -c 'from pathlib import Path; p = Path("/vllm-workspace/vllm-ascend/vllm_ascend/attention/attention_v1.py"); s = p.read_text(); old = "self.head_size_v = head_size_v"; new = "self.head_size_v = head_size if head_size_v is None else head_size_v"; assert s.count(old) == 1, "unexpected Ascend attention constructor"; p.write_text(s.replace(old, new))'
+
+# VERL may return NumPy values in auxiliary reward fields.
+COPY patch_openpangu_rollout_json.py /tmp/patch_openpangu_rollout_json.py
+RUN python3 /tmp/patch_openpangu_rollout_json.py && unlink /tmp/patch_openpangu_rollout_json.py

@@ -20,6 +20,7 @@
 
 ## 专项执行文件（按总控引用，不是独立主线）
 
+- [当前 Ascend 服务器迁移与恢复（2026-12-07）](environment/MIGRATION_20261207.md)
 - [服务器重装后的环境与实验恢复 R0–R5](docs/REINSTALL_REBASELINE_PLAN_20261201.md)
 - [A/B/D/E 数据、Reward、Actor、跨任务与 RL-Insight 工程任务](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)
 - [验收优先规则、六 Group 黄金样例](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [黄金样例 JSON](tests/fixtures/group_metrics_acceptance_v1.json)

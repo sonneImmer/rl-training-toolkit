@@ -1,5 +1,7 @@
 # RL Environment Recovery
 
+For the December 2026 FinQA and MATH server, use the [current Ascend migration runbook](MIGRATION_20261207.md). The examples below describe the earlier verified math environment.
+
 This repository contains the portable engineering assets for the VERL RL experiments:
 
 - `patches/002-ngrpo-algorithm.patch`: complete NGRPO patch for the validated OpenPangu image.
