@@ -118,3 +118,19 @@ Step 16 的配对差异均值为 +0.38 个百分点，Seed 间样本标准差为
 - **降低 UI 美化优先级**：不允许 UI-02/03 阻塞独立评测、Checkpoint 保存、原始 Rollout 或跨任务实验；UI 真实指标来源/缺失状态仍需单测验收。
 - **新增四个子任务**：`HPO-01`、`HPO-02`、`TRANSFER-01`、`RECIPE-01`，归属已有 RES-05～07，未新增 RES 阶段。
 - **近期优先动作**：`RUN-EVIDENCE-01` → `MECH-FINQA-01`；`MATH-BASELINE-01` 和 `RISK-DATA-AUDIT` 可并行。实际进展需附命令、退出码、版本 SHA、证据路径；此次仅修改文档，不等于这些任务已通过。
+
+## 7. 2026-12-07 Dashboard 版式与 FinQA 长训练
+
+### Dashboard 版式
+
+原 Dashboard 入口 8765 已切换到新版。桌面端左侧保留实验列表和筛选，右侧首屏将数据集、模型、算法、随机种子和训练进度集中到实验总览。五模块导航与图表 Step 范围控制放在同一工具栏。移动端将实验列表和总览纵向排列。六张训练图表、Rollout 下钻和实验对照继续使用原有数据和交互。
+
+本机部署版本为 `fea9dc3`。桌面 1440px 和手机 390px 的回归及原入口实跑页面检查均通过，Python 测试共 392 项通过。截图记录于 16:31（UTC+8），显示当时的第 19 步。
+
+[桌面截图](assets/dashboard-20261207/desktop.png) · [手机截图](assets/dashboard-20261207/mobile.png)
+
+### FinQA GRPO 100 步进度
+
+- 运行 ID 为 `finqa-grpo.h29iWdoH-9868a810bb12`。从 FinQA SFT Step 50 起跑，使用冻结的 160 道训练题、seed 42 和 8 张 Ascend 910B3。每轮 20 步，共 5 轮。
+- 截至 16:45:37（UTC+8），容器仍在运行，Dashboard 显示 **41/100 步**。该次检查已在 Trainer 日志中核验第 40 步的更新记录。后台监测在 16:45:24 未检测到非有限的 loss 或梯度。
+- 第 25 步 checkpoint 已落盘，Hugging Face 权重索引已核验。第 50、75、100 步按计划继续保存。训练成功退出后，后台任务将在固定的 883 道 dev 题上依次评测四个 checkpoint。本次快照的独立评测结果数为 0。
