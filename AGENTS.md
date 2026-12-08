@@ -52,17 +52,18 @@
 - 每次实验都固定训练/验证/保留测试 split、数据及 Prompt 哈希、Verifier/Reward/算法版本、初始化权重、seed、资源与预算；测试集不得调参或泄漏进训练。
 - 优化结论拆成**模型质量、有效学习信号、端到端效率、资源占用**四项，单独给证据。
 
-## 新任务优先序（执行前必须读取最新任务看板）
+## 新任务优先序（2026-12-08，执行前必读 Task Board）
 
-**2026-12-04 状态更新**：以 [research/TASK_BOARD.md](docs/research/TASK_BOARD.md) `1/2/5/6 的最新实跑记录和证据状态为准。FinQA 服务器报告已有 SFT 难度标定与 **GRPO/NGRPO × 3 Seed × 16 Step** 六次短程运行；**本分支没有完整原始 Run/Test/Checkpoint 证据供仓库独立复验**，不得把服务器报告视为已完成整个 RES-03。
+**优先三任务**：金融数值推理 FinQA、数学 GSM8K/MATH、代码 MBPP→APPS；原 UCI 风险识别转为扩展研究并保留历史数据。**不允许在未通过 `CODE-SANDBOX-01` 安全门禁之前运行模型生成代码**（必须禁网、隔离 Worker、资源/时限、无敏感文件挂载与恶意黄金测试）。
 
-1. **P0 `RUN-EVIDENCE-01`**：保存、核验 FinQA 六次 Run、392 项测试及难度标定的 git/data/模型/Checkpoint SHA、来源、Exit Code、独立评测和恢复证据。真实 NPU/模型产物留私有安全存储。
-2. **P0 `MECH-FINQA-01`**：按冻结难度桶分析 GRPO/NGRPO 的 Correctness/Reward/Advantage 与独立 Dev 差异；真实 Actor 证据不足明确标 `not_recorded`。
-3. **并行 `MATH-BASELINE-01` / `RISK-DATA-AUDIT`**：先补数学符号等价/SFT/p0 和分类数据泄漏，随后推进相同 SFT 起点的 RL 对照。
-4. **RES-05 `HPO-01 → HPO-02`**：先公平搜索协议，再新 Seed/邻域稳定区间；RES-06 `TRANSFER-01` 同任务新数据集参数迁移；RES-07 `RECIPE-01` 实验配置证据归档并形成条件性 Skill。
-5. 现有 **A0/A1/A2** 原语义与黄金验收保留，但已设计/实现部分不能重复造轮子。**UI-00** 只核验前端来源映射，**UI-02/03** 纯布局降为支持任务，不能阻碍研究数据生产。R0–R5 环境门禁和 B/E 真实埋点验收仍遵守原专项计划。
+1. **P0 `RUN-EVIDENCE-01`**：归档 2026-12-04 FinQA 六次 16-Step 配对、392 项测试和 SFT 标定的 SHA、来源与退出码；服务器报告不代表仓库复现。
+2. **P0 `FINQA-BASELINE-100`（新）**：核对 2026-12-07 记录的 GRPO 100-Step 任务是否真实完成，并验证 Step 25/50/75/100 的独立 Dev、模型/数据/Token 覆盖、成本和可恢复 checkpoint。**最后记录仅 41/100，不能宣称已完成或收敛。**
+3. **P0 `HPO-01`（提前，与基线并行）**：已有可信 SFT 起点、短程 RL 预检和独立 Dev/确认规则即可冻结搜索协议，**不以完成 100 Step 为前置条件**；该设计任务可不耗 NPU。
+4. **P1 `HPO-TRIAL-01`（新增）**：资源审批后才真正运行有限候选 LR/Group Size Trial，每个配置从**同一个任务的 SFT Checkpoint 重新起跑**，按统一更新与 Token/算力预算进行独立评测、记录失败；禁止热改正在运行的基线后误称受控对照。
+5. **P1 `HPO-02`**：只对真实 Trial 筛选出的少数配置做更长训练、多 Seed 与邻域稳定区间验证；随后 `TRANSFER-01` 迁移及 `RECIPE-01` 实证 Skill。
+6. **并行**：`MECH-FINQA-01` 通过冻结难度分析正确性/Reward/Advantage 与独立质量；`MATH-BASELINE-01` 建立数学 SFT 与 Verifier；`CODE-SANDBOX-01` 先做代码安全闭环。`UI-02/03` 纯布局不阻断实验。
 
-原 **M0–M6** 仅为历史基准计划编号；所有完成状态必须附实际 SHA、命令、退出码和证据路径。读取并更新任务看板的交接记录，不同时维护多套不一致的全局状态。
+保留原 M0–M6、A/B/D/E、R0–R5 和 UI-00～09 的专项定义；新的 HPO-TRIAL 属 `RES-05`，不增加 RES 总阶段。真实 Actor/性能证据不足时标 `not_recorded`。只有有实际 SHA、原始日志、命令/退出码和可复验评测才能升级验收状态。
 
 ## 工程安全与操作边界
 
