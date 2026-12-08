@@ -8,9 +8,9 @@
 |---|---|---|---|---|
 | **数学推理** | GSM8K 冒烟 → MATH 主实验 | 答案核验/题型与难度分层、同一任务 Base/SFT/GRPO/NGRPO | answer/equivalence accuracy、难度与主题分桶、解析错误、长度、Pass@k（注明采样协议） | MATH 的 LaTeX/符号等价误判；MATH-500 与训练样本可能重合，必须检查去重 |
 | **金融数值推理** | **FinQA** | 数值/程序/证据 Verifier，Base/SFT/GRPO/NGRPO | 答案正确率、程序可执行/一致率、证据覆盖/一致性、错误类型 | Reward/正确性混淆、Qwen3 输出格式异常、历史 Parquet 不在 Git |
-| **风险识别/分类** | **UCI Taiwanese Bankruptcy Prediction**（已有原型）；UCI Credit Default 单独版本化作为扩展 | 监督分类基线 + 可验证结果 Reward 的 RL 可行性试验 | Precision/Recall/F1/F2、PR-AUC、confusion matrix、少数类 recall、校准/阈值、Logistic Regression/树模型基线 | 极度不平衡、阈值选择泄漏、Accuracy 虚高、表格数据上 RL 可能不优于 SFT 或传统 ML |
+| **代码生成** | **MBPP** 安全链路优先，**APPS** 作为更复杂任务 | 独立安全单测 Verifier、同任务 Base/SFT/GRPO/NGRPO、难度/测试覆盖分层 | 隔离沙箱测试通过率、功能正确率、编译/运行/超时率、独立 Pass@1/Pass@k（固定采样协议） | 生成代码可执行不可信内容；未通过沙箱硬门禁前禁止运行，测试泄漏和不完整测试不得忽略 |
 
-`“识别”`此处限定为结构化金融风险识别，**不是图像识别**；需要视觉识别时须另立多模态模型和数据契约。代码 `MBPP/APPS` 是后续第四类任务，仅在代码执行沙箱隔离审查通过后接入；TAT-QA/ConvFinQA 可作为下一批独立数据集，不能改变上述三个最先验收的主任务。
+**2026-12-08 调整：** 优先三任务为金融数值推理、数学推理、**代码生成**。此前已投入的 **UCI Taiwanese Bankruptcy / UCI Credit Default 风险识别**列为扩展研究，保留数据泄漏审查、F2/PR-AUC 与传统分类模型基线；没有删掉历史成果。代码任务的 `CODE-SANDBOX-01`（隔离、禁网、限制 CPU/内存/时间、禁止敏感挂载、恶意测试）是运行模型生成代码、计算执行型 Reward 和启动相关 RL 的硬前置；安全验收未通过则 `BLOCKED`。TAT-QA/ConvFinQA 仍为金融任务可扩展的数据集，不作为首批强制运行。
 
 历史参考：[BENCHMARK_RL_AGENT_EXECUTION_PLAN.md](../BENCHMARK_RL_AGENT_EXECUTION_PLAN.md)、[DATASET_AUDIT.md](../DATASET_AUDIT.md)。不直接把旧 AMLSim 接近 100% 的同规则合成案例当主任务；不把 UCI Credit Default 与 Taiwanese Bankruptcy 写成同一数据集。
 
@@ -38,16 +38,16 @@
 
 ## 4. 对照矩阵与资源预算
 
-**预定正式主对照**：3 个主任务 × `GRPO` / 本仓库虚拟最大 Reward `NGRPO` × 3 个种子（建议 42/43/44）= **目标 18 次正式 RL Run**，**不包含** 3 个任务的 Base/SFT 训练、SFT 继续训练、单 seed Pilot、独立评测与消融。
+**预定正式主对照（调整后）**：金融 FinQA、数学 MATH、代码 MBPP/APPS 的 3 个主任务 × `GRPO` / 本仓库虚拟最大 Reward `NGRPO` × 3 个种子（建议 42/43/44）= **目标 18 次正式 RL Run**，**不包含**各任务的 Base/SFT、Pilot、HPO Trial、独立评测与消融；这是规划矩阵，当前没有宣称已经完成。风险识别移入扩展实验。
 
-这 18 次是**规划上限的目标矩阵，不是已经获批的 NPU 配额**。先完成 FinQA 和 MATH 的链路与信号检查；分类任务如经 Pilot 发现 Reward 信号极端饱和、传统基线明显强于 RL 或模型回答无有效可学习差异，应如实形成 **negative / infeasible** 结果、提出其他实验，不机械消耗 3 seed。
+这 18 次是**规划目标，不是获批的 NPU 配额**。先完成 FinQA/MATH 的可信链路，再使代码沙箱与测试 Verifier 通过安全验收；若代码任务测试不完整、执行成本过高或出现明显不可学的 Reward 分布，应如实记录 `negative / infeasible`，不机械耗用三 Seed。UCI 分类实验按独立扩展研究处理。
 
 每个任务分步：
 - **Baseline**：相同模型/Tokenizer/Prompt/解码下 Base vs 任务 SFT 独立 dev；可加入等 Token/时间预算的 continued SFT 以区分“更多训练”与 RL 收益。
 - **Pilot**：每个任务先 `GRPO(seed=42)` 与 `NGRPO(seed=42)`，建议 `rollout.n=4`，实际配置以成功预检为准；比较 Reward/Verifier 健康、输出有效性与初步 dev 变化，且必须有可恢复 checkpoint。
 - **正式**：预注册共同批量/有效 Token/rollout 长度/温度/LR/KL/Prompt/Reward 及验证口径。按同任务 SFT hash 启动，固定种子集合、采样配置与相同评测/Checkpoint 时间点。算法固有的额外计算（如 PPO 的 Critic）单独记录。
 - **预算双口径**：①相同更新数/生成候选数比较采样与信号；②相同实际生成 Token 或 NPU 占用时长比较端到端效率。NGRPO/DAPO 可能改变保留样本数量，要同时报告发起与实际消耗的生成 Token，不能只以 Step 相同说“完全公平”。
-- **训练长度**：过去的 `5 / 50 / 100 / 150 Step` 仅为冒烟/检查点参考，**正式是否扩展数百次 Update 要基于新服务器 Pilot** 的吞吐、质量改善、收敛和资源预算确定，不能凭研究愿望承诺固定时长/显存。保存早/中/末多个 Step checkpoint。
+- **训练长度与基线**：`SFT Step 50` 是 RL 初始化模型的 Checkpoint，不是 GRPO/NGRPO 的训练长度。既有 `16 Step` 为短程对照；2026-12-07 的 GRPO `100 Step` 任务最后记录到 `41/100`，尚未在任务看板证明训练结束。`5/50/100/150 Step` 不构成通用“长程”界限；应按真实生成 Token、唯一 Prompt 覆盖/重复、训练损失/Reward、独立 Dev 与稳定性变化、成本、Checkpoint 恢复判定是否有足够研究长度。保存多个 Checkpoint 的独立评测。
 - **确认性统计**：预注册主指标、比较的 seed 配对方式、效果定义；汇总每任务分 seed Δ、均值/分布/不确定区间、失败运行。三个 Seed 是起步的重复，不保证任何效果达到统计显著；避免从其中一条最好曲线挑结论。
 - **PPO/GAE**：待 Critic 路径与资源门禁通过后增加单独对照，不包含初始 18 次。不要按 GRPO 的混合组率直接评判 PPO 是否“零梯度”。
 
@@ -55,14 +55,23 @@
 
 以下均为**待执行的研究任务**，不得将 FinQA 的 16-Step GRPO/NGRPO 配对结果冒充超参搜索或长程收敛结论。对应唯一工单见 [任务看板](TASK_BOARD.md)：`HPO-01`、`HPO-02`、`TRANSFER-01`、`RECIPE-01`。
 
-**HPO-01：搜索协议先于搜索结果。**
+**HPO-01 与 RES-03 基线并行：搜索协议先于搜索结果。**
 - 固定任务/数据版本、任务专属 SFT 起点、Reward/Verifier/Prompt/解码与主 dev 指标；为学习率、Rollout Group Size、Batch、KL、序列长度/难度采样定义**有界、分阶段、带假设的搜索空间**，不在第一轮盲目全组合网格。
 - GRPO/NGRPO 搜索次数、累计生成 Token 或总 NPU-hour 采用共同可核对预算；同时报告实际用掉的 Token、重试/过滤/Actor 额外开销；**算法原生超参不必强行同值**，但比较其调参机会/预算必须公平。
-- 在查看结果前冻结搜索策略、Seed/采样预算、early-stop/失败规则及候选选择标准；选择数据/Seed 与后续确认性数据/Seed 分离，test 仅作为冻结后最终评估。不根据反复看 dev 曲线而对同一 dev 作无限轮选择却宣称独立性。
+- **前置条件仅为**：可信的冻结 SFT 起点、已经通过短程 RL 预检、可用的独立 Dev/确认评测规则和数据版本；**无需先完成 100-Step 或其他固定长程基准**。可与 `FINQA-BASELINE-100` 并行编写不耗 NPU 的搜索协议。
+- 在查看候选结果前冻结搜索策略、Seed/采样预算、early-stop/失败规则及候选选择标准；选择数据/Seed 与后续确认性数据/Seed 分离，test 仅在最终冻结后评测。拒绝无限轮看同一 Dev 调参却宣称独立。
 - 输出版本化 `hpo_protocol.yaml` 与受控 trial manifests，含 trial ID、配置差异、每轮失败及实际预算；**完成协议**不能标称找到了较优参数。
 
+
+**HPO-TRIAL-01：真正执行短程候选配置实验（新增，HPO-01 与 HPO-02 之间）。**
+- 同一个任务/算法内所有 Trial 从**相同 SFT Checkpoint** 重新初始化；固定数据版本、Prompt、Verifier、Reward、模型、环境、解码和独立 Dev 协议。不能直接在 `FINQA-BASELINE-100` 中途热改 LR，再声称和前半程构成可比实验。
+- 先在相同 Group Size 下单变量比较学习率（例如基准 `η0` 的 `0.5×/1×/2×`），再在冻结 LR 下比较不同 `rollout.n`（例如 `4/8`）。具体数值只是搜索空间示例；执行前需检查实现支持与资源许可。
+- **双预算公平性**：候选先用相同 Update 计数观察机制；Group Size 改变会改变采样 Token 数，因此另以相同实际生成 Token 或同 NPU 计算预算比较质量/效率，完整记录超时、失败和重试。允许有预算的短程淘汰，但不把早期峰值当“最佳超参”。
+- 预先指定每个 Trial 的 Checkpoint/独立 Dev、冻结难度桶与可检验的指标链：Reward 区分→真实 Advantage→Actor Grad/Ratio/Clip（如有实录）→质量变化；所有未采集的数据保持 `not_recorded`。输出机器可复核的 `trial_registry`、每 Trial 配置 Diff/代码与数据 SHA/Exit Code、Dev、Token 与 NPU-hour、失败 Trial、候选选择理由。
+- **DoD**：至少能比较同预算下若干真实候选并核对全部来源；完成此项只代表探索结果，**不能**直接宣称稳定最优或因果机制。资源/安全授权不足时标 `BLOCKED`，不启动训练。
+
 **HPO-02：稳健性不是拿到最高分的那个点。**
-- 用未参与 HPO 选择的 Seed/确认集验证候选，围绕关键参数做邻域扰动；报告性能均值/分 Seed 波动、置信/不确定区间、难度分桶效果、KL/Ratio/Clip/Grad 健康、Token/NPU-hour 与失败率。
+- **以 HPO-TRIAL-01 有真实证据的少数候选为输入**，用未参与 HPO 选择的 Seed/确认集及**较长预算**验证候选，围绕关键参数做邻域扰动；报告性能均值/分 Seed 波动、置信/不确定区间、难度分桶效果、KL/Ratio/Clip/Grad 健康、Token/NPU-hour 与失败率。
 - 识别可接受的**稳定参数区间**，不只记录单点 `argmax(dev_score)`；3 个 Seed 是有限重复，不保证显著性。对未覆盖的区间显式标 `not_tested`，不外推。
 - 与固定默认配置、算法内公平搜索结果和必要的 continued SFT 参照对照；提出机制因果判断时另立单变量 `ABLATION`，不能把 HPO 筛出的相关性说成因果结论。
 
