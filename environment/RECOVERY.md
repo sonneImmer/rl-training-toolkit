@@ -1,6 +1,6 @@
 # RL Environment Recovery
 
-For the December 2026 FinQA and MATH server, use the [current Ascend migration runbook](MIGRATION_20261207.md). The examples below describe the earlier verified math environment.
+**Current training environment policy (clarified 2026-12-09):** use the verified **original OpenPangu base image**, applying checked and reversible patches **inside the running container**; do not create/rely on derived Docker images as the default. See [IMAGE_BASELINE.md](IMAGE_BASELINE.md) for image provenance, required manifests, and audit gates. The [2026-12-07 migration runbook](MIGRATION_20261207.md) is a **historical** procedure and includes a derived image: do not treat its `docker build` or `toolkit-recovery` commands as present-day instructions. The examples below describe the earlier verified math environment, **not the base-image-only configuration**.
 
 This repository contains the portable engineering assets for the VERL RL experiments:
 
@@ -13,11 +13,11 @@ This repository contains the portable engineering assets for the VERL RL experim
 
 ## What is intentionally not committed
 
-Model weights and Docker images are external dependencies. The current server references:
+Model weights and Docker images are external dependencies. The historical math server record referenced (not verified as the current image):
 
 - Model: Qwen3-8B, mounted inside the container as `/mnt/hzy/qwen7b`.
 - Model host path used here: `/mnt/local/pangu_rl/models/qwen3-8b`.
-- Image: `openpangu-72b-2512-postrain:v1-zkx-pangu-mathfix`.
+- Historical image: `openpangu-72b-2512-postrain:v1-zkx-pangu-mathfix` (**derived**, not the original base).
 - Image ID: `sha256:ea9d28f13a103f7016f3cee624826a6186b022a588ae9d208f27264111b61d7a`.
 - Original image archive SHA256: see `environment/artifacts.sha256`.
 
