@@ -1,6 +1,6 @@
 # 研究任务看板与 Agent 统一交接（唯一全局状态账本）
 
-> v1.2 · 2026-12-08 · 上级：[研究总控](../RESEARCH_MASTER_PLAN.md)，正式协议：[EXPERIMENT_PROTOCOL](EXPERIMENT_PROTOCOL.md)，验收：[Acceptance-First](../ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。  
+> v1.3 · 2026-12-09 · 上级：[研究总控](../RESEARCH_MASTER_PLAN.md)，正式协议：[EXPERIMENT_PROTOCOL](EXPERIMENT_PROTOCOL.md)，验收：[Acceptance-First](../ACCEPTANCE_FIRST_EXECUTION_PLAN.md)。  
 > **状态口径**：2026-12-04 服务器实施者已记录 FinQA 的 SFT 难度标定、六条 GRPO/NGRPO 短程配对运行及 392 项测试；详见第 5 节。**这是服务器端的进展声明与汇总**，并不表示这些代码、Run Manifest、Checkpoint 和逐项测试日志已经同步至本 Git 分支并被仓库独立复验。本文分开标注“服务器报告的执行层级”与“仓库可直接复核的证据”。旧第 4 节为历史记录，不再代表现况。指标设计按已有基础复用，禁止重新定义已验证的计算口径。
 
 ## 0. 唯一任务 ID 与冲突消解
@@ -26,12 +26,16 @@
 | `RES-06` 参数迁移 | 未见迁移实验 | `TRANSFER-01` 同任务新数据集验证来源 Recipe、默认配置和目标重新调参 |
 | `RES-07` 研究 Skill | 规范和历史草稿存在，尚无正式实证规则 | `RECIPE-01` 保留完整 Trial/Run 证据及失败边界，再根据迁移结果形成 Skill |
 
+**镜像约束**：统一环境规范见 [IMAGE_BASELINE.md](../../environment/IMAGE_BASELINE.md)。正式训练以经 SHA 校验的**原始 OpenPangu 基础镜像 + 容器内可回滚 Patch**为默认约定；历史 `mathfix` / `toolkit-recovery` 派生镜像不能被表述为“原始基础镜像”，且不可作为以后训练的默认选择。12 月 7 日派生镜像迁移指令是历史证据，未经授权不可继续重建。当前实验到底使用了哪个 Image ID、哪些 Patch，仍待 `ENV-IMAGE-AUDIT-01` 按真实容器核验。
+
 **证据边界**：上表中的已运行/已通过仅为服务器报告，尚需 `RUN-EVIDENCE-01` 将 SHA、原始日志、实际退出码、Checkpoint、独立评测与恢复证据进行仓库可复核归档；不得因本文变更更新任何运行验收状态。`UI-00` 只做前端→API→来源映射，`UI-02/03` 纯布局是支持任务，不阻断训练。
 
 ## 2. 近期任务顺序：基准训练与 HPO 并行
 
 | 优先级 | Task ID | 前置条件 | Agent 必须执行的最小工作 | 验收证据 |
 |---|---|---|---|---|
+| **P0** | **`ENV-IMAGE-AUDIT-01`（新增）** | 当前训练服务器只读访问权限；旧 Run 记录（如可得） | 核验当前容器真实 Image ID/RepoDigest、原始基础归档哈希、verl Commit、依赖版本；追踪 FinQA 六条 16-Step 与 100-Step 各自的实际容器及运行时 Patch；对照最初镜像来源，不能根据 Tag 猜测 | 环境对照清单（`MATCH/MISMATCH/UNVERIFIED`）+ 时间/命令/脱敏输出；不因审计自动重启或删除历史镜像 |
+| **P0** | **`ENV-PATCH-GATE-01`（新增，新实验硬门禁）** | ENV-IMAGE-AUDIT-01、真实原始基础镜像与训练代码版本核验 | 基于基础镜像执行所需 verl/rollout/NGRPO/vLLM 兼容 Patch 的运行时 `check/apply/check/restore`，记录修改目标、前后 Hash、补丁源码版本及回滚；如无法做到则 `BLOCKED`，**不静默改用 Dockerfile 构建派生镜像**；需训练授权才能启动冒烟 | 基础镜像与容器 Image ID、Patch Manifest、兼容黄金回归/恢复日志；`SPECIFIED` 不等于 `RUNTIME_VERIFIED` |
 | **P0** | `RUN-EVIDENCE-01` | 现有 FinQA 服务器记录、授权 | 固化已有 SFT/6 次配对 Run/392 项测试、运行镜像与数据/模型/Reward SHA、退出码、独立评测与存储恢复情况 | 脱敏 Manifest + 实际可追溯证据，缺失显式标注；同机恢复 ≠ 异机恢复 |
 | **P0** | `FINQA-BASELINE-100`（新） | 12/07 的 GRPO 100-Step 记录 | 确认训练完成/失败事实，核对 25/50/75/100 Checkpoint 独立 Dev、训练 Token/Prompt 去重覆盖/重复率、成本和运行稳定性；识别平台期但不凭步数宣称收敛 | 每 Checkpoint 准确率与难度桶、Exit Code、可恢复 SHA、Token/NPU 成本；尚无结果时 `not_recorded` |
 | **P0** | **`HPO-01`（提前）** | 可信任务 SFT 起点、短程 RL 预检、独立 Dev/确认集设计；**不要求 100-Step 基线结束** | 冻结首批 1–2 个超参的搜索范围（先 LR、rollout Group Size）、候选筛选规则、算法内公平计算预算与资源授权条件；可先离线完成协议 | `hpo_protocol.yaml`、Trial 计划和主指标/失败标准，未实跑不称最佳 |
@@ -146,3 +150,9 @@ Step 16 的配对差异均值为 +0.38 个百分点，Seed 间样本标准差为
 3. 补充 **FINQA-BASELINE-100**：检查真实训练退出、固定 Checkpoint 的独立 Dev 与覆盖/成本证据，避免按 Step 数自动认定长程收敛。
 4. 三条优先任务为 **FinQA 金融数值推理、GSM8K/MATH 数学、MBPP/APPS 代码**；UCI 风险识别改为扩展研究；**CODE-SANDBOX-01** 是生成代码执行/测试 Reward 的安全门禁。
 5. 保留 ``5–7` 原服务器汇报、逐 Seed FinQA 数字与 Dashboard 记录，不把此次任务重排或新 Task ID 记为实验完成；下一步提交实际可复验的 Trial/基准证据。
+
+## 9. 2026-12-09 镜像交接记录纠偏（仅文档）
+
+- **用户确认的规范**：正式训练**只使用身份核验过的原始基础镜像**，以**容器运行时可回滚 Patch**适配 verl、vLLM-Ascend 与诊断，不以 `docker build` 派生镜像作为默认方案。详见 [environment/IMAGE_BASELINE.md](../../environment/IMAGE_BASELINE.md)。
+- **必须保留的历史**：2026-10-19 的 `mathfix` 镜像与 2026-12-07 的 `toolkit-recovery` 派生镜像及各自 Image ID 均保留；[历史迁移手册](../../environment/MIGRATION_20261207.md) 明确标注派生构建为历史步骤，不对已完成 Run 篡改镜像事实。
+- **仍未验收**：目前未通过本轮 GitHub 文档审查获得活动容器 `docker inspect`、历史六次配对和 100-Step 各自实际 Image ID 与 Runtime Patch Hash。因此 `ENV-IMAGE-AUDIT-01` 和 `ENV-PATCH-GATE-01` 均为 `SPECIFIED`，没有新 NPU 实验/镜像重建被执行。旧脚本默认 `mathfix` 是后续实现需要消除的兼容性风险，不将本轮文档修改描述为源码修复。
