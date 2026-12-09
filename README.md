@@ -1,6 +1,6 @@
 # RL Training Toolkit
 
-面向 VERL 强化学习训练的可复用补丁、观测与跨任务实验研究工具。项目总目标是通过**数学 / 金融数值推理 / 金融风险识别**三类任务与难度分层，比较任务专属 SFT、GRPO/NGRPO 等训练的学习信号、独立质量与计算成本，并沉淀具实证门槛的 `rl-task-strategy` Skill。
+面向 VERL 强化学习训练的可复用补丁、观测与跨任务实验研究工具。项目总目标是通过**数学 / 金融数值推理 / 代码生成**三类优先任务（风险识别保留为扩展方向）与难度分层，比较任务专属 SFT、GRPO/NGRPO 等训练的学习信号、独立质量与计算成本，并沉淀具实证门槛的 `rl-task-strategy` Skill。
 
 - `patch_tools/`：运行中容器里的 NGRPO、Rollout 证据与 RL-Insight 埋点，要求版本检查和可回滚；
 - `src/rl_diagnostics/`：训练日志、Group/Reward/Advantage、难度、稳定性、评测与 Web/HTML 诊断；
@@ -15,12 +15,13 @@
 
 1. **[研究总控：RES-00～RES-07](docs/RESEARCH_MASTER_PLAN.md)** — 研究假设、实验依赖、里程碑与项目分工；
 2. **[统一任务看板与交接](docs/research/TASK_BOARD.md)** — 当前状态、下一最小任务、证据和旧编号冲突映射；
-3. **[正式跨任务/难度实验协议](docs/research/EXPERIMENT_PROTOCOL.md)** — 数学/FinQA/风险识别 × SFT/GRPO/NGRPO × seed，独立评测、难度标定与计算预算；
+3. **[正式跨任务/难度实验协议](docs/research/EXPERIMENT_PROTOCOL.md)** — 数学/FinQA/代码 × SFT/GRPO/NGRPO × seed，独立评测、难度标定与计算预算；
 4. **[实验结果沉淀 Skill 的证据规范](docs/research/SKILL_EVIDENCE_SPEC.md)** — 只有有独立复验的条件性规则才升级为 Skill。
 
 ## 专项执行文件（按总控引用，不是独立主线）
 
-- [当前 Ascend 服务器迁移与恢复（2026-12-07）](environment/MIGRATION_20261207.md)
+- **[当前镜像规范、历史谱系与 Patch 证据门禁](environment/IMAGE_BASELINE.md)** — 正式训练只使用经校验的原始基础镜像 + 容器运行时可回滚 Patch；派生镜像属于历史环境，不能默认复用。
+- [2026-12-07 Ascend 服务器迁移历史记录](environment/MIGRATION_20261207.md) — 含当时派生镜像的真实迁移命令，不是当前恢复操作规范
 - [服务器重装后的环境与实验恢复 R0–R5](docs/REINSTALL_REBASELINE_PLAN_20261201.md)
 - [A/B/D/E 数据、Reward、Actor、跨任务与 RL-Insight 工程任务](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)
 - [验收优先规则、六 Group 黄金样例](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [黄金样例 JSON](tests/fixtures/group_metrics_acceptance_v1.json)
@@ -81,7 +82,7 @@ grep '\[RL_DIAG_SUMMARY\]' train.log | tail -20
 
 ## NGRPO 运行时补丁
 
-对于 `openpangu-72b-2512-postrain:v1`，推荐直接应用基于该镜像原始 VERL 文件生成的完整补丁：
+对于**已核验身份**的 `openpangu-72b-2512-postrain:v1` 基础镜像，下述为容器内部兼容的历史静态补丁方式；正式训练前需要对**当前真实 verl SHA** 重新校验/备份/应用/回滚，不能在未确认版本或失败时直接套用。运行时 Patch 是默认约定，不能通过重新构建镜像替代：
 
 ```bash
 patch --batch --forward --directory=/workspace/verl -p1 \
