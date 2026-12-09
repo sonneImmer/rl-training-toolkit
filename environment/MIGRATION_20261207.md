@@ -1,6 +1,8 @@
-# 当前 Ascend 实验环境迁移（2026-12-07）
+# 2026-12-07 Ascend 实验环境迁移历史记录
 
-本文对应本机 FinQA 三 Seed 矩阵和 MATH 一步 SFT。实验验收状态见 [研究任务看板](../docs/research/TASK_BOARD.md)。示例沿用 `/mnt/local` 布局，既有运行清单和部分校验文件记录了绝对路径。若换根目录，先调整启动脚本的挂载变量及证据引用。保留原始 manifest 作为实验出处。
+**2026-12-09 规范澄清：本页是 12 月 7 日实际使用/制定的历史迁移步骤，不是新实验的默认镜像构建手册。** 今后正式实验应使用核验过的 OpenPangu **原始基础镜像 + 容器启动后可检查、可回滚的运行时 Patch**。统一规则、镜像谱系和缺失证据见 **[IMAGE_BASELINE.md](IMAGE_BASELINE.md)**；禁止未经核准直接照抄下文的派生镜像 `docker build`、`docker load` 或旧启动命令开展新实验。已发生的镜像和迁移事实必须原样保留，不能回写成“当时只使用原始基础镜像”。
+
+本文对应 2026-12-07 服务器记录中的 FinQA 三 Seed 矩阵和 MATH 一步 SFT。实验验收状态见 [研究任务看板](../docs/research/TASK_BOARD.md)。示例沿用 `/mnt/local` 布局，既有运行清单和部分校验文件记录了绝对路径。若换根目录，先调整启动脚本的挂载变量及证据引用。保留原始 manifest 作为实验出处。
 
 ## 迁移前从源机复制
 
@@ -30,7 +32,7 @@ rsync -aHrcn --itemize-changes --files-from="$stage/transfer-paths.txt" \
   /mnt/local/ NEW_HOST:/mnt/local/
 ```
 
-## 新机恢复软件与镜像
+## 历史恢复软件与镜像（非现行默认命令）
 
 ```bash
 stage=/mnt/local/rl-migration-20261207
@@ -41,7 +43,7 @@ docker load -i "$stage/openpangu-toolkit-recovery.tar.gz"
 docker image inspect -f '{{.Id}} {{.Architecture}}' openpangu-72b-2512-postrain:v1-toolkit-recovery
 ```
 
-当前衍生镜像的 ID 为 `sha256:79a607c1879be75b0f82483c68ef1af89fa221e7f0cb312a377f8ca0ad10de7b`，架构为 `arm64`。如果只保留了基底镜像归档，用 [artifacts.sha256](artifacts.sha256) 的原始归档哈希先校验，导入 `openpangu-72b-2512-postrain:v1` 后从 GitHub 工作树执行以下命令。重新构建的镜像记录新 ID，再运行预检和实际冒烟。
+在 2026-12-07 迁移记录中，衍生镜像的 ID 为 `sha256:79a607c1879be75b0f82483c68ef1af89fa221e7f0cb312a377f8ca0ad10de7b`，架构为 `arm64`。下面的构建命令**仅保留作历史证据，不属于新实验的推荐或默认步骤**：当时的方案在基础镜像之上修改了 verl-vLLM、vLLM-Ascend 和 Rollout JSON 序列化并生成了另一个 Image ID。历史阶段如果只保留基础归档，原计划要求校验 [artifacts.sha256](artifacts.sha256) 后执行下述重建；但按现在确认的执行约束，未来应先验证原始基础镜像，逐项实现并验收可回滚的**容器内**兼容 Patch。尚无 Patch 时停止新训练预检，标记 `BLOCKED`，不得自动改为构建新镜像。
 
 ```bash
 docker build --pull=false -f environment/Dockerfile.openpangu-recovery \
@@ -56,7 +58,7 @@ bash environment/rebuild_datasets.sh /mnt/local/pangu_rl/src/FinQA \
   /mnt/local/pangu_rl/src/repo/taiwanese-bankruptcy.zip /mnt/local/rebuilt-rl-data
 ```
 
-## 校验实验起点并冒烟
+## 历史起点校验与冒烟（下面的 IMAGE 为历史值）
 
 ```bash
 root=/mnt/local/transformer_files/zkx
@@ -66,7 +68,7 @@ sft="$root/runs/finqa-sft-20261201/finqa-sft.DwIN5bKc/checkpoints/global_step_50
 sha256sum -c "$recovery/R4/data.sha256"
 ```
 
-完整 FinQA 矩阵和状态在 `recovery/research-b71374a` 的 `finqa-expanded-data/protocol.json` 与 `finqa-matrix-summary.json`。Step 8 与 Step 16 checkpoint 位于该目录的 `matrix/`。MATH 一步 SFT 位于 `math-1step/`。先确认旧结果可读取，再用新的运行目录做恢复冒烟。以下命令使用八卡和已验证的恢复启动器。
+完整 FinQA 矩阵和状态在 `recovery/research-b71374a` 的 `finqa-expanded-data/protocol.json` 与 `finqa-matrix-summary.json`。Step 8 与 Step 16 checkpoint 位于该目录的 `matrix/`。MATH 一步 SFT 位于 `math-1step/`。先确认旧结果可读取，再用新的运行目录做恢复冒烟。以下示例属于当时的八卡恢复启动器记录，其中 `IMAGE=...v1-toolkit-recovery` 是**当时派生镜像的显式选择**，不代表之后允许默认使用。新实验应使用经核验的原始基础镜像、容器内 Patch、完整 Image ID 与 Patch Manifest，且必须重新验收预检及所需兼容修复。
 
 ```bash
 root=/mnt/local/transformer_files/zkx
