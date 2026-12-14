@@ -1,11 +1,13 @@
 # RL Training Toolkit — A/B/D/E 四方向 Agent 可执行清单
 
+> **2026-12-14 工作范围限制：此文件仅提供 A/B/D/E 专项技术及验收参考，不能自行领任务或启动训练。GPT-6.2 Sol 的唯一当前任务见 [FINQA_FULL_V1_RUNBOOK.md](research/FINQA_FULL_V1_RUNBOOK.md) 与 [TASK_BOARD.md](research/TASK_BOARD.md)；旧 HPO、旧小题池实验不得按本文件重启。**
+
 > **2026-12-03 研究主线重组：** 统一研究总入口为 [RESEARCH_MASTER_PLAN.md](RESEARCH_MASTER_PLAN.md)，全局任务状态/依赖唯一入口为 [research/TASK_BOARD.md](research/TASK_BOARD.md)。本文件保留其原专项任务/技术细节和历史事实；当研究优先序/完成状态与总控冲突时，以总控、任务看板和实际验证证据为准。当前新服务器训练仍未在此轮复验。
 
 
 > 版本：v1.0 · 制定日期：2026-12-01 · 文件类型：增量执行计划，**不是功能完成报告**  
 > 源码核对基线：`main@0c5dfb716eb2b9e15f4c8df3a13ae30c1d577d7b`（仓库在 2026-11-16 的最新可见提交）。任何下一轮执行必须以实际最新 HEAD、文件和测试为准。  
-> 关联：[Agent 工作约定](../AGENTS.md) · [跨任务训练基准总计划](BENCHMARK_RL_AGENT_EXECUTION_PLAN.md) · [算法机制诊断方案](ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md) · [RL-Insight](rl_insight/README.md)
+> 关联：[Agent 工作约定](../AGENTS.md) · [当前研究总控](RESEARCH_MASTER_PLAN.md) · [算法机制诊断方案](ALGORITHM_MECHANISM_DIAGNOSTICS_ROADMAP.md) · [RL-Insight](rl_insight/README.md)
 
 > **2026-12-01 验收规范升级：** 开发任务顺序和需求以本文件为底稿；每项“完成”的判定统一服从 [Acceptance-First v2](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) 的黄金样例、分子/分母、错误注入、端到端和新服务器验收门禁。原有概括性验收条件**不能单独作为 DONE_VERIFIED**。
 
@@ -163,7 +165,7 @@
 - [ ] 对 FinQA、GSM8K、MATH、MATH-500、MBPP、APPS、TAT-QA、UCI 信贷/破产逐一记录版本、许可、train/dev/test、哈希、Prompt 模板、Verifier/Reward 版本和限制。
 - [ ] 明确 FinQA 官方 train/dev/test；MATH-500 与训练 MATH 可能重叠，须题目级去重与版本冻结；代码训练公开测试与保留评测分离；金融按主体/时间防泄漏。
 - [ ] `Code Executor` 在真实 MBPP/APPS 前必须通过隔离安全验收，不能继续把当前子进程评测器当安全沙箱。
-- **文件候选**：`docs/DATASET_AUDIT.md`、`docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md`、各 `tools/<task>/` 预检脚本、`run_manifest.json` 规范。
+- **文件候选**：`docs/DATASET_AUDIT.md`、`docs/research/FINQA_FULL_V1_RUNBOOK.md`、各 `tools/<task>/` 预检脚本、`run_manifest.json` 规范。
 - **验收**：每个候选数据集报告 `ready|blocked|not_verified`，带理由/可复现核验命令；没有来源与哈希的组不能进入正式横向比较。
 
 ### D1：可比性与任务分层协议（P1；依赖：D0、A2）
@@ -172,7 +174,7 @@
 - [ ] 支持 Base、SFT、GRPO、NGRPO、PPO/GAE 的“任务内”矩阵，并记录算法特有 Critic/FSDP/Clip 机制。每个任务需独立 SFT 起点，除非明确标为迁移实验。
 - [ ] 两种预算口径分开：固定生成 Token/Update 预算的效果；固定总 NPU/Wall Time 达到目标质量的效率。
 - [ ] 统一最小报告：质量主指标、正确性混合/Reward 差异/非零优势、格式/失败/截断、分层效果、开销、置信区间/重复 seed 数。
-- **文件候选**：`experiment_store.py`、`evaluation_store.py`、`rule_eval/experiment_matrix.py`、`docs/EXPERIMENT_MATRIX.md`。
+- **文件候选**：`experiment_store.py`、`evaluation_store.py`、`rule_eval/experiment_matrix.py`、`docs/research/EXPERIMENT_PROTOCOL.md`。
 - **验收**：输入不满足条件的 A/B 实验明确标 `not_strictly_comparable` 并列具体差异；不得隐藏对照不公平的字段。
 
 ### D2：公开基准最小对照（P2；依赖：D1、验证器及资源门禁）
@@ -253,7 +255,7 @@
 ```text
 Task ID: A0
 目标: 审计当前 Group Correctness / Reward / Advantage 指标含义、分母和来源。
-先读: AGENTS.md, 本清单, docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md,
+先读: AGENTS.md, 本清单, docs/research/FINQA_FULL_V1_RUNBOOK.md,
       src/rl_diagnostics/analyzers/group_signal.py,
       src/rl_diagnostics/parsers/rollout_parser.py,
       src/rl_diagnostics/experiment_store.py,
