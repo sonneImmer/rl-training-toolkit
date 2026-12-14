@@ -1,5 +1,7 @@
 # 研究成果 → RL Task Strategy Skill：证据契约与验收
 
+> **2026-12-14：仅为未来 Skill 的证据契约。Recipe/HPO/Skill 当前全部不执行；Sol 的唯一当前任务见 [FINQA_FULL_V1_RUNBOOK.md](FINQA_FULL_V1_RUNBOOK.md)。**
+
 > v1.0 · 2026-12-03 · **状态：SPECIFIED（Skill 尚未依据新服务器实验建立）**。研究上级：[RESEARCH_MASTER_PLAN](../RESEARCH_MASTER_PLAN.md)；正式实验：[EXPERIMENT_PROTOCOL](EXPERIMENT_PROTOCOL.md)；任务领取：[TASK_BOARD](TASK_BOARD.md)。本文件**不是已经验证的算法推荐 Skill**。
 
 ## 1. 目标和使用边界
