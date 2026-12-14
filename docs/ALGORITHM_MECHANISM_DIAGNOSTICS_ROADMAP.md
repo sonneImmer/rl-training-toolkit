@@ -1,5 +1,7 @@
 # RL Training Toolkit：算法机制诊断与交互优化实施方案
 
+> **历史技术参考，不是当前执行入口；2026-12-14 的当前计划只在 [FINQA_FULL_V1_RUNBOOK.md](research/FINQA_FULL_V1_RUNBOOK.md)。**
+
 > 制定日期：2026-11-12  
 > 状态：**待实施方案（非已完成功能）**  
 > 适用仓库：`sonneImmer/rl-training-toolkit`，以 `main` 分支 2026-11-12 源码为依据。  
@@ -14,7 +16,7 @@
 - 标准化解析、Group 区分度、回答质量、稳定性规则、实验比较、外部独立评测、Web/Jupyter/HTML 报告。
 - RL-Insight Trainer/Worker/vLLM 埋点与受控梯度同步案例；现有案例证明特定实验的显存峰值变化，**未证明训练加速**。
 
-详见 [当前状态](CURRENT_STATUS_20261112.md)、[实验 UI 架构](EXPERIMENT_UI_ARCHITECTURE.md)、[RL-Insight 案例](rl_insight/README.md)。
+详见 [当前状态](CURRENT_STATUS_20261112.md)、[历史实验 UI 架构快照](https://github.com/sonneImmer/rl-training-toolkit/blob/0c3afc882498ef689a0f972012cad5d0b8f0c879/docs/EXPERIMENT_UI_ARCHITECTURE.md)、[RL-Insight 案例](rl_insight/README.md)。
 
 ### 本轮设计原则
 
