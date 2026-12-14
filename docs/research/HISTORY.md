@@ -32,3 +32,15 @@
 - 历史已报告结果、`docs/amlsim/`、`docs/finance_risk/`、`docs/finqa/results/`、现有代码/测试、Checkpoint 所在受控存储均应保留。
 - 在最新分支移除的过期纯计划正文可通过上述固定 Git SHA 查看；**不是丢弃数据或抹除实验**。不要将这些旧方案复制为新的 Sol 待办。
 - 旧服务器丢失的数据、真实镜像 Image ID、历史 Run 原始日志和脚本版本若缺证据就标 `UNVERIFIED`，不能编造。
+
+## 2026-12-14 清理掉的过期纯计划（Git 历史中可恢复）
+
+以下仅删除**当前工作树中的过时规划文字**；`0c3afc8` 提交仍保留其完整内容。它们不是实验数据、结果、代码或二进制模型：
+
+- `docs/BENCHMARK_RL_AGENT_EXECUTION_PLAN.md`：2026-11 的 M0–M6 长期 Agent 执行方案，研究目标已并入当前总控。
+- `docs/REINSTALL_REBASELINE_PLAN_20261201.md`：旧服务器重装 R0–R5 临时恢复方案，当前镜像与数据门禁已写入 FULL-V1。
+- `docs/EXPERIMENT_MATRIX.md`：旧金融风控 E0–E3 规划，不是当前 RL 运行矩阵；旧真实结果保留在案例报告。
+- `docs/DASHBOARD_FIVE_MODULES_AGENT_PLAN.md`、`docs/EXPERIMENT_UI_ARCHITECTURE.md`：2026-11/12 UI 改造计划，不能作为新实验的任务依赖。
+- `docs/FINANCE_RISK_RL_PLANNING_BRIEF.md`、`docs/RL_CASE_STUDY_PLAN.md`、`docs/DEVELOPMENT_FLOW_SUMMARY.md`：已被研究总控和现有历史案例覆盖的旧讨论/流程草稿。
+
+回看任一删除文件：`git show 0c3afc882498ef689a0f972012cad5d0b8f0c879:<file-path>`。若未来引用老技术细节，应**显式引用该固定历史提交**，不恢复其作为 Sol 的当前任务入口。
