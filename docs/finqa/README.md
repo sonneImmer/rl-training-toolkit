@@ -1,5 +1,7 @@
 # FinQA 可执行 Reward 工具链
 
+> **⚠️ 历史探索工具链文档（非当前训练命令）。** 以下“快速复现”使用的是旧的冒烟启动器和默认值，**禁止 GPT-6.2 Sol 直接照抄开展 FINQA-FULL-V1 正式训练**。当前唯一流程见 [FINQA_FULL_V1_RUNBOOK.md](../research/FINQA_FULL_V1_RUNBOOK.md)；当前任务是只读数据审计，未经授权不启动多卡训练。
+
 本目录归档 FinQA 金融数值推理的探索性工具链，用于验证“标准答案 + 可执行程序 + 证据引用”的确定性 Reward、SFT 格式对齐和 GRPO Rollout 接入。
 
 ## 已完成
