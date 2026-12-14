@@ -156,3 +156,25 @@ Step 16 的配对差异均值为 +0.38 个百分点，Seed 间样本标准差为
 - **用户确认的规范**：正式训练**只使用身份核验过的原始基础镜像**，以**容器运行时可回滚 Patch**适配 verl、vLLM-Ascend 与诊断，不以 `docker build` 派生镜像作为默认方案。详见 [environment/IMAGE_BASELINE.md](../../environment/IMAGE_BASELINE.md)。
 - **必须保留的历史**：2026-10-19 的 `mathfix` 镜像与 2026-12-07 的 `toolkit-recovery` 派生镜像及各自 Image ID 均保留；[历史迁移手册](../../environment/MIGRATION_20261207.md) 明确标注派生构建为历史步骤，不对已完成 Run 篡改镜像事实。
 - **仍未验收**：目前未通过本轮 GitHub 文档审查获得活动容器 `docker inspect`、历史六次配对和 100-Step 各自实际 Image ID 与 Runtime Patch Hash。因此 `ENV-IMAGE-AUDIT-01` 和 `ENV-PATCH-GATE-01` 均为 `SPECIFIED`，没有新 NPU 实验/镜像重建被执行。旧脚本默认 `mathfix` 是后续实现需要消除的兼容性风险，不将本轮文档修改描述为源码修复。
+
+### 2026-12-14 FinQA 训练与独立评测结果
+
+新服务器使用经发布方校验的 OpenPangu 原始镜像和可回滚的运行时补丁。FinQA SFT 从 Qwen3-8B Base 重新训练 50 步。训练及评测均保留本地运行记录。
+
+| 实验 | 完整正确题数 | 评测口径 |
+|---|---:|---|
+| Base → SFT Step 50 | 7 → 269 / 883 | 完整 Dev |
+| GRPO Pilot Step 8 / 16 | 284 / 290，分母 883 | 完整 Dev，seed 42 |
+| NGRPO Pilot Step 8 / 16 | 280 / 282，分母 883 | 完整 Dev，seed 42 |
+| GRPO 基准 Step 25 / 50 / 75 / 100 | 285 / 290 / 312 / 314，分母 883 | 完整 Dev，seed 42 |
+
+100 步 GRPO 与四次独立评测均退出 0，外层队列收尾语法错误退出 2。末步 Dev 为 35.56%，SFT 为 30.46%。旧服务器的 100 步运行记录仍缺失。难度标定采样 1,024 题 × 16 次，完整正确 3,792/16,384。标定外层脚本退出 2，产物已按题目 ID、数据与权重指纹及采样配置复核。
+
+| 算法 | LR 2.5e-7 | LR 5e-7 | LR 1e-6 | Group Size 4 | Group Size 8 |
+|---|---:|---:|---:|---:|---:|
+| GRPO | 211 | 210 | 224 | 204 | 225 |
+| NGRPO | 216 | 216 | 197 | 204 | 205 |
+
+学习率筛选共 6 次，Group Size 对照共 4 次，训练和独立评测均退出 0。每次从同一 SFT 权重开始，训练 16 步，seed 42，按 670 题筛选集记录完整正确题数。另预留 213 题供后续确认，此前的整套 Dev 汇总包含这些题。
+
+Group Size 对照固定 GRPO 学习率 1e-6 和 NGRPO 学习率 5e-7。NGRPO 的两个学习率并列，由实测 NPU 耗时决定入选配置。Group Size 8 的响应掩码 Token 数约为 Group Size 4 的两倍。GRPO 在相同学习率与 Group Size 4 的两次运行相差 20 题。下一步做等 Token 对照，并从同一 SFT 起点用新 seed 和更长预算复验候选及默认配置。长程复验尚未启动。
