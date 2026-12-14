@@ -1,11 +1,13 @@
 # RL Training Toolkit — 验收驱动执行总计划（Acceptance-First v2）
 
+> **2026-12-14：本文件是指标/验收方法参考，不负责排期或授权。当前仅执行 [FINQA-FULL-DATA-01](research/FINQA_FULL_V1_RUNBOOK.md)；禁止因读到旧 R0–R5 或 A/B/D/E 步骤而自行启动 NPU 长训练。**
+
 > **2026-12-03 研究主线重组：** 统一研究总入口为 [RESEARCH_MASTER_PLAN.md](RESEARCH_MASTER_PLAN.md)，全局任务状态/依赖唯一入口为 [research/TASK_BOARD.md](research/TASK_BOARD.md)。本文件保留其原专项任务/技术细节和历史事实；当研究优先序/完成状态与总控冲突时，以总控、任务看板和实际验证证据为准。当前新服务器训练仍未在此轮复验。
 
 
 > 日期：2026-12-01；适用项目：`sonneImmer/rl-training-toolkit`。  
 > **性质：新执行标准与待办，不是功能完成报告。** 此规范优先于旧文档中笼统的“已实现、已支持、已测试”描述；旧文档继续保留实验历史和需求背景。  
-> 已核对源码：`src/rl_diagnostics/analyzers/group_signal.py`、`schemas/data_models.py`、`tests/test_group_signal.py`、[A/B/D/E 原计划](ABDE_AGENT_EXECUTION_CHECKLIST.md)、[服务器重装后 R0–R5 计划](REINSTALL_REBASELINE_PLAN_20261201.md)。每次实施前重新检查 HEAD。
+> 已核对源码：`src/rl_diagnostics/analyzers/group_signal.py`、`schemas/data_models.py`、`tests/test_group_signal.py`、[A/B/D/E 原计划](ABDE_AGENT_EXECUTION_CHECKLIST.md)、[当前 FinQA-FULL-V1 运行规范](research/FINQA_FULL_V1_RUNBOOK.md)。每次实施前重新检查 HEAD。
 
 ## 1. 目标：让用户能判断到底完成了哪里
 
