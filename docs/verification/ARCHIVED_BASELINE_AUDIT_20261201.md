@@ -2,7 +2,7 @@
 
 > 结论：**30/30 条一致性检查 PASS；仅针对 GitHub 存档 JSON。**  
 > 审计日期：2026-12-01。未连接新服务器，未运行训练、模型推理、NPU 或测试集 Parquet 的 SHA-256 检查。  
-> 关联执行计划：[重装后的 R0–R5 计划](../REINSTALL_REBASELINE_PLAN_20261201.md)。
+> 关联执行计划：[重装后的 R0–R5 计划](https://github.com/sonneImmer/rl-training-toolkit/blob/0c3afc882498ef689a0f972012cad5d0b8f0c879/docs/REINSTALL_REBASELINE_PLAN_20261201.md)。
 
 ## 1. 被审计证据
 
