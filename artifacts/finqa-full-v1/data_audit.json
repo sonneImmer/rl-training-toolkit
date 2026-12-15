@@ -1,0 +1,89 @@
+{
+  "task_id": "FINQA-FULL-DATA-01",
+  "status": "BLOCKED",
+  "source_revision": "0f16e2867befa6840783e58be38c9efb9229d742",
+  "source_license": "MIT",
+  "raw_rows": {
+    "train": 6251,
+    "dev": 883,
+    "test": 1147
+  },
+  "split_hashes": {
+    "train": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+    "dev": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+    "test": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc"
+  },
+  "converted_parquet_hashes": {
+    "train": "16958a92a4c033bdeb44b158447b7f80bd48127e850874fa213868f7cb99d0b8",
+    "dev": "564491de723c1d740f259e6655850dbf73ce1a417813cefab2f707338e4b4cc1",
+    "test": "5776de18d946453a45ef9aac21868533bc182a604a05b3885b0aebc8d8e39279"
+  },
+  "clean_rows": null,
+  "unique_ids": {
+    "train": 6251,
+    "dev": 883,
+    "test": 1147
+  },
+  "cross_split_duplicate_ids": {},
+  "cross_split_duplicate_prompt_count": 1,
+  "program_steps": {
+    "train": {
+      "count": 6251,
+      "min": 1,
+      "mean": 1.535434330507119,
+      "max": 6,
+      "zero": 0
+    },
+    "dev": {
+      "count": 883,
+      "min": 1,
+      "mean": 1.5424688561721405,
+      "max": 5,
+      "zero": 0
+    },
+    "test": {
+      "count": 1147,
+      "min": 1,
+      "mean": 1.5448997384481256,
+      "max": 5,
+      "zero": 0
+    }
+  },
+  "prompt_lengths": {
+    "train": {
+      "count": 6250,
+      "max": 2521,
+      "over_4096": 0,
+      "source": "assets/finqa_sft_messages/manifest.json historical tokenizer audit for one-row-removed dataset"
+    },
+    "dev": {
+      "count": 883,
+      "max": 2395,
+      "over_4096": 0,
+      "source": "assets/finqa_sft_messages/manifest.json historical tokenizer audit"
+    }
+  },
+  "tokenizer_status": "historical local tokenizer audit available; full official conversion prompts need exact tokenizer rerun",
+  "verifier_version": "finqa_program.py local deterministic executor",
+  "reward_version": "finqa_execution_answer_evidence_v2",
+  "reward_range": [
+    -4.0,
+    4.0
+  ],
+  "test_policy": "test converted and validator-checked only. No test rows used for training or tuning.",
+  "training_started": false,
+  "long_training_started": false,
+  "blockers": [
+    "One normalized full-prompt overlap between Train and Dev remains in the converted data.",
+    "Prompt lengths for the current data require verification with the training tokenizer.",
+    "Difficulty coverage, Reward golden tests, and current image/patch evidence remain to be verified."
+  ],
+  "converted_rows_before_filtering": {
+    "train": 6251,
+    "dev": 883,
+    "test": 1147
+  },
+  "normalized_question_cross_split_match_count": 25,
+  "difficulty_bucket_counts": null,
+  "next_stage_requires_separate_training_authorization": true
+}

@@ -1,0 +1,23 @@
+{
+  "status": "pass",
+  "totals": {
+    "train": 6251,
+    "dev": 883,
+    "test": 1147
+  },
+  "validated": 8281,
+  "failures": 0,
+  "operations": {
+    "add": 1952,
+    "divide": 5901,
+    "exp": 9,
+    "greater": 154,
+    "multiply": 759,
+    "subtract": 3676,
+    "table_average": 129,
+    "table_max": 66,
+    "table_min": 36,
+    "table_sum": 50
+  },
+  "failure_examples": []
+}

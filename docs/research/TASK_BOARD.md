@@ -9,7 +9,7 @@
 | 字段 | 当前值 |
 |---|---|
 | `task_id` | **FINQA-FULL-DATA-01** |
-| `status` | **SPECIFIED / NOT_RUN** |
+| `status` | **BLOCKED / 部分审计完成** |
 | `priority` | P0 |
 | `allow_npu_long_training` | **false**，无用户另行授权不得更改 |
 | `inputs` | 官方 FinQA 原始 train/dev/test（历史行数 6251/883/1147），数据转换/验证器源码、只读 Git/主机环境 |
@@ -54,3 +54,12 @@ Next recommended task (NOT AUTO-RUN):
 ```
 
 **机器无法核对的事实必须 `UNVERIFIED`，没有真实测试不得填 `RUNTIME_VERIFIED`。**
+
+
+### 2026-12-14 FINQA-FULL-DATA-01 交接
+
+- 执行时本地工作树为 `1295c67`，有未提交修改。按远端 `57ed315` 的 Runbook 核对数据。
+- 官方 FinQA 版本为 `0f16e2867befa6840783e58be38c9efb9229d742`。Train / Dev / Test 为 6,251 / 883 / 1,147。黄金程序验证 8,281 条、失败 0，RL 与 SFT 格式转换均退出 0。
+- 审计状态为 **BLOCKED**。发现 1 组 Train–Dev 完整 Prompt 重复，清洗后的训练题数待确认。当前 tokenizer 长度、难度覆盖、Reward 黄金测试及当前镜像与补丁证据待补齐。
+- 旧实验已停止，新训练未启动。下一步继续完成 `FINQA-FULL-DATA-01` 的只读验收。
+- [数据审计摘要](../../artifacts/finqa-full-v1/data_audit.json) · [验证报告与退出码](../../artifacts/finqa-full-v1/validation_report.md) · [黄金程序验证摘要](../../artifacts/finqa-full-v1/source_validation.json)
