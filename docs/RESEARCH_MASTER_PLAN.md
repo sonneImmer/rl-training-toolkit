@@ -1,6 +1,6 @@
 # 研究总控：任务与难度分层 RL 机制研究
 
-> 当前版本：2026-12-14。**本文件只规定科研目标与阶段**，不给 Sol 下达运行命令。唯一操作步骤：[FINQA_FULL_V1_RUNBOOK.md](research/FINQA_FULL_V1_RUNBOOK.md)；当前状态：[TASK_BOARD.md](research/TASK_BOARD.md)；旧计划演进和实验数字：[HISTORY.md](research/HISTORY.md)。
+> 当前版本：2026-12-15。**本文件只规定科研目标与阶段**，不给 Sol 下达运行命令。唯一操作步骤：[FINQA_FULL_V1_RUNBOOK.md](research/FINQA_FULL_V1_RUNBOOK.md)；当前状态：[TASK_BOARD.md](research/TASK_BOARD.md)；旧计划演进和实验数字：[HISTORY.md](research/HISTORY.md)。
 
 ## 1. 研究问题
 
@@ -25,7 +25,7 @@
 | 阶段 | 交付 |
 |---|---|
 | **RES-00** 实验资格 | 确认原始镜像/运行时可回滚 Patch、版本/Hash、统计语义与证据来源；校验不能以文档声称完成 |
-| **RES-01** 数据与 Reward | 当前 `FINQA-FULL-DATA-01`：官方全量 train/dev/test 身份、有效样本数/唯一数/去重、难度与 Verifier/Reward 黄金样例 |
+| **RES-01** 数据与 Reward | 当前 `FINQA-FULL-DATA-01`：官方全量 train/dev/test 身份、有效样本数/唯一数/去重、**SFT 前静态难度**与 Verifier/Reward 黄金样例；自动推进到下一阶段 |
 | **RES-02** SFT 基线 | `FINQA-SFT-V1`：从 Qwen3-8B Base 在有效全量 train 上重新训练；独立 Dev、checkpoint/采样覆盖/预算可追溯 |
 | **RES-03** RL 对照 | `FINQA-RL-V1`：GRPO/NGRPO 同 SFT、同数据与评测；先 seed42 冒烟及受控基线，后确认 seed43/44；真实 Token/NPU 成本 |
 | **RES-04** 机制解释 | `MECH-FINQA-01`：难度→Correctness→Reward→Advantage→真实 Actor Update→独立 Dev，分别列出证据与不能判断之处 |
@@ -40,6 +40,6 @@
 - GRPO/NGRPO 保持相同任务 SFT checkpoint hash、Reward/Verifier/Prompt、训练样本版本、Seed 集合、独立 Dev 协议和可比预算；算法固有差异及开销分开报告。
 - 冻结两条难度轴（数据集难度、起始 SFT 在单独校准样本上的成功率 `p0`），训练后不按动态表现改变主分析桶。校准样本与独立评测样本职责分离。
 - 任何结论保存实际分子/分母、缺失与失败、原始数据指纹、Actor/成本来源；没有 Actor 数据不能把 Reward/Advantage 当梯度。
-- 许可/版本/哈希不明、训练/评测泄漏、Reward/Verifier 错误、NGRPO 上限错误、Patch 不兼容、无 checkpoint/恢复、未获 NPU 授权，都必须 `BLOCKED`；不得改用旧脚本继续跑。
+- 发现重复题、缺 Tokenizer 审计、Reward 测试或旧脚本不兼容时，Sol **必须先自主修复/核验**，不能只写“需要审计”就停止。无法安全修复的泄漏/Reward/镜像 Patch 错误、无合法空闲 NPU、超出 [Runbook](research/FINQA_FULL_V1_RUNBOOK.md) 已限定的实验与资源范围才 `HARD_BLOCK`；不得改用旧脚本绕过。
 
-**研究工作按 [当前任务看板](research/TASK_BOARD.md) 的唯一 CURRENT TASK 执行。** 技术指标规范保留：[实验协议](research/EXPERIMENT_PROTOCOL.md) · [验收黄金样例](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [环境基线](../environment/IMAGE_BASELINE.md)。未来 Skill 限制见 [SKILL_EVIDENCE_SPEC.md](research/SKILL_EVIDENCE_SPEC.md)。
+**研究工作按 [当前任务看板](research/TASK_BOARD.md) 的 CURRENT PHASE 自动推进，完成一个 Gate 不等于停止等用户指导；直到有限 FinQA 实验批次完结或 HARD_BLOCK。** 技术指标规范保留：[实验协议](research/EXPERIMENT_PROTOCOL.md) · [验收黄金样例](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [环境基线](../environment/IMAGE_BASELINE.md)。未来 Skill 限制见 [SKILL_EVIDENCE_SPEC.md](research/SKILL_EVIDENCE_SPEC.md)。
