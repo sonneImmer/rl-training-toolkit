@@ -1,6 +1,6 @@
 # AGENTS.md — GPT-6.2 Sol 自主实验执行规则
 
-> **当前有效指令：2026-12-15**。唯一可执行手册：[docs/research/FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。唯一进度/历史证据入口：[docs/research/TASK_BOARD.md](docs/research/TASK_BOARD.md)。研究方法：[EXPERIMENT_PROTOCOL.md](docs/research/EXPERIMENT_PROTOCOL.md)。**当旧文档出现“只能审计”“做完一个任务停止”“SFT/RL 必须下一条用户批准”时，以 2026-12-15 Runbook 的有限自主执行授权为准**。
+> **当前有效指令：2026-12-15**。唯一可执行手册：[docs/research/FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。唯一进度/历史证据入口：[docs/research/TASK_BOARD.md](docs/research/TASK_BOARD.md)。研究方法：[EXPERIMENT_PROTOCOL.md](docs/research/EXPERIMENT_PROTOCOL.md)。**执行指令：按当前手册所列有限研究包络，Gate PASS 就自动进入下一阶段，直至 FINQA-FULL-V1 完成或真实 HARD_BLOCK。**
 >
 > 用户已要求：**Sol 能在无需每一步向用户要操作指导的情况下，把完整官方 FinQA 的新 SFT、GRPO/NGRPO 配对、Seed 复验与机制报告执行到底**；不允许自主扩大到 HPO、新算法、其他任务或不可控的算力消费。
 
@@ -48,4 +48,4 @@
 - **阶段 PASS → 自动继续；只有 HARD_BLOCK 或完整完成 FINQA-FULL-V1 机制报告才停止这批研究。** 完成后不要自行启动 HPO、MATH 或代码生成任务。
 - 下次上下文丢失时先读取最新 HEAD、Runbook、Task Board、已有 `artifacts/finqa-full-v1/` 证据而不是重新规划研究路线。
 
-**本文件覆盖 2026-12-14 同名文件中“一个 Task 完毕即停止”和“每阶段另等授权”的旧写法。**
+**本文件生效后执行自主状态机，旧研究记录仅用于查询历史，不决定下一步行动。**
