@@ -1,6 +1,6 @@
 # 正式实验协议：FINQA-FULL-V1 → 跨任务机制验证
 
-> 版本：2026-12-14；`SPECIFIED`，**不是 NPU 训练通过记录**。执行命令和授权边界仅见 [FINQA_FULL_V1_RUNBOOK.md](FINQA_FULL_V1_RUNBOOK.md)，状态仅见 [TASK_BOARD.md](TASK_BOARD.md)，历史结果只读见 [HISTORY.md](HISTORY.md)。
+> 版本：2026-12-15；`SPECIFIED`，**不是 NPU 训练通过记录**。执行命令和授权边界仅见 [FINQA_FULL_V1_RUNBOOK.md](FINQA_FULL_V1_RUNBOOK.md)，状态仅见 [TASK_BOARD.md](TASK_BOARD.md)，历史结果只读见 [HISTORY.md](HISTORY.md)。
 
 ## 1. 原研究假设与任务划分
 
@@ -20,7 +20,7 @@
 
 - 官方**原始** train 6,251、dev 883、test 1,147；应核验真实来源 commit/Hash/许可并检查跨 split ID/题面/Prompt 的重复。过滤、去重后的 `clean_train_rows` 与实际训练覆盖分别记录；历史曾报告移除 1 条 train/dev 重复，不预设本机结果相同。
 - 全量正式训练：所有**符合合法性/长度/Verifier 约束的 train 样本**都在正式训练候选池中；不可为了跟旧实验可比重新缩到 160 道。若过滤导致严重难度偏差，先报告并阻断，不静默更改分布。
-- 训练前为同一 SFT-V1 建立`p0` 标定：使用明确声明的训练侧/独立校准池，记录样本 ID、采样次数、SFT hash 与实际难度分桶。数据集固有难度与 SFT 经验成功率是**两条不同轴**，不可混用；分桶标签在正式 RL 前冻结。
+- **新 SFT-V1 训练完成后、正式 RL 开始前**，为同一 SFT-V1 建立`p0` 标定：使用明确声明的训练侧/独立校准池，记录样本 ID、采样次数、SFT hash 与实际难度分桶。数据集固有难度与 SFT 经验成功率是**两条不同轴**，不可混用；分桶标签在正式 RL 前冻结。
 - Dev **883**：只作为开发期独立评测与候选选择的既定集合。先前的完整 Dev 曾被观察，旧的“670 筛选/213 未见确认”资格不能自动继承。Test **1,147**：不得用于训练、Prompt/HPO 选择或反复查询；仅在最终模型与分析方案冻结后报告。
 
 ## 3. 每次训练与评测的身份
@@ -33,14 +33,14 @@
 
 | 阶段 | 输入 | 通过条件 | 失败时 |
 |---|---|---|---|
-| `FINQA-FULL-DATA-01` | 官方 train/dev/test + Verifier | 源码/版本/行数/唯一题与跨 split 去重、难度覆盖、Reward 上界 + 真实 Hash/退出码 | `BLOCKED`，**零 NPU 长训练** |
+| `FINQA-FULL-DATA-01` | 官方 train/dev/test + Verifier | 源码/版本/行数/唯一题与跨 split 去重、**SFT 前静态难度**、Reward 上界 + 真实 Hash/退出码 | 待补检查/一条完整重复应自行修复，仅无法安全修复才 `HARD_BLOCK` |
 | `FINQA-SFT-V1` | Qwen3-8B Base + clean train | 同一新 SFT Checkpoint 与 tokenizer 哈希、独立 Dev 每题记录、真实训练覆盖、可恢复 checkpoint、批准的资源预算 | 不继承旧 SFT/50-Step 当全量 |
 | `FINQA-RL-SMOKE-V1` | 新 SFT-V1 + 同数据/Reward | GRPO/NGRPO 各 1-Step 通过、NGRPO 最大 Reward=4.0、可回滚 Patch、可复算 Group/Reward/Advantage、真退出码 | `BLOCKED`，不开始正式长训练 |
-| `FINQA-RL-V1` | 冻结实验配置 + 明确训练授权 | seed 42 两算法匹配训练覆盖、Update/Token 双预算、相同 Dev 评测点、检查点/原始日志 | 不依据单条最高 Dev 选参 |
+| `FINQA-RL-V1` | 冻结实验配置 + 当前有限自主执行包络内资源可用 | seed 42 两算法匹配训练覆盖、Update/Token 双预算、相同 Dev 评测点、检查点/原始日志 | 不依据单条最高 Dev 选参 |
 | `FINQA-RL-SEEDS` | seed 42 可信 Run | seed43、44 同起点配对的差异/失败/分桶/成本，可核查证据 | `INCONCLUSIVE`，不自动增加 Seed |
 | `MECH-FINQA-01` | 分层 Rollout + Actor（若有）+ Dev | 每层 Group 信号到真实更新、质量及代价的证据/反例/缺失 | 无 Actor 证据标 `not_recorded`，不可强因果 |
 
-**当前实际允许执行的只有第一行**，后续每阶段须用户授权、独立检查预算、保存策略与止损条件。单次 `Smoke` 不等于算法对照结果。
+**2026-12-15 执行授权修订**：Sol 在 [Runbook §0](FINQA_FULL_V1_RUNBOOK.md) 规定的有限范围内，**阶段 PASS 后自动推进** DATA → 预检 → 一遍 SFT → 双算法 Smoke → 三 Seed 配对实验 → 机制报告；**不需要每个阶段重复向用户索取操作指导**。每条训练仍必须预先冻结实际覆盖/Token/NPU 预算并确认本机既有合法空闲资源；无权限/资源或无法安全修复的门禁才 `HARD_BLOCK`。这不是新增 HPO、购买云资源或无限运行授权。单次 `Smoke` 不等于算法对照结果。
 
 ## 5. 预注册分析与统计
 
