@@ -2,22 +2,22 @@
 
 面向 Ascend 910B3 / VERL / Qwen3-8B 的可追溯强化学习训练与诊断研究工具。研究重点是**任务与难度如何影响正确性、Reward、Advantage、实际 Actor 更新、独立模型质量和计算成本**。GRPO/NGRPO 是当前第一组机制对照，不是单纯寻找最高 Dev 分数的 HPO 项目。
 
-> **2026-12-14 当前工作唯一入口：** [FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。机器上的 GPT-6.2 Sol **只按这份手册的当前 Task 和停止条件推进**；[TASK_BOARD](docs/research/TASK_BOARD.md) 登记唯一当前状态；[EXPERIMENT_PROTOCOL](docs/research/EXPERIMENT_PROTOCOL.md) 规定科学约束；[AGENTS.md](AGENTS.md) 规定 Agent 权限和交接。
+> **2026-12-15 当前工作唯一入口：** [FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。机器上的 GPT-6.2 Sol **按这份手册的自主状态机连续推进，通过阶段 Gate 后自动开展下一阶段（含已限定的训练），不逐步向用户请示**；[TASK_BOARD](docs/research/TASK_BOARD.md) 登记唯一当前状态；[EXPERIMENT_PROTOCOL](docs/research/EXPERIMENT_PROTOCOL.md) 规定科学约束；[AGENTS.md](AGENTS.md) 规定 Agent 权限和交接。
 >
 > **本次 GitHub 文档整理≠新训练已经开始。** 使用的完整官方 FinQA 数据来源为 train **6,251** / dev **883** / test **1,147** 条（历史原始划分；过滤/去重后有效数量另记）。原 160 题 Pilot/100-Step/HPO 只能作为[历史探索](docs/research/HISTORY.md)，不作为新正式训练的基础和参数来源。
 
 ## 正式研究执行路径
 
-1. **当前 P0**：`FINQA-FULL-DATA-01`。核对官方 FinQA 来源、全量 train、跨 split 去重、Reward/Verifier、难度分布与数据 SHA。**零 NPU 长训练**；不满足门禁即 `BLOCKED`。
-2. **授权后**：从经核验的 Qwen3-8B Base，在**完整清洗后的官方 train** 上新建 `FINQA-SFT-V1`，不能默认继承旧实验的 SFT；先审计覆盖率和训练总预算，不能把旧脚本默认 50 Step 解释成完整训练。
-3. **单独授权后**：从**同一个 SFT-V1 Checkpoint** 开展 GRPO/NGRPO 受控实验；先各自 1-Step Smoke，再 seed 42 正式对照，通过后补 seed 43/44。逐条记录实际唯一题数、采样次数、生成 Token、更新数和 NPU 成本。
+1. **当前 P0，接续未完成审计**：`FINQA-FULL-DATA-01`。已有官方 6,251/883/1,147 源验证及 8,281 条黄金程序通过；Sol 继续修复一条完整 Prompt 重复、补 Tokenizer/静态难度、Reward 与镜像验证。可修复检查不算硬阻断，**不必再次问用户**。
+2. **前置条件通过后自动推进（已限定自主执行范围）**：从经核验的 Qwen3-8B Base，在**完整清洗后的官方 train** 上新建 `FINQA-SFT-V1`，不能默认继承旧实验的 SFT；先审计覆盖率和训练总预算，不能把旧脚本默认 50 Step 解释成完整训练。
+3. **SFT/Smoke 验收后自动推进**：从**同一个 SFT-V1 Checkpoint** 开展 GRPO/NGRPO 受控实验；先各自 1-Step Smoke，再 seed 42 正式对照，通过后补 seed 43/44。逐条记录实际唯一题数、采样次数、生成 Token、更新数和 NPU 成本。
 4. **机制分析**：比较分桶正确性/Reward/Advantage/实际 Actor 更新/独立 Dev 质量；**暂缓 HPO、Recipe 正式发布、跨任务新增训练**，直至产生明确机制假设和后续授权。
 
 ## Agent 必须遵守
 
 - 环境规范：[原始 OpenPangu 基础镜像 + 容器启动后可检查、可回滚 Patch](environment/IMAGE_BASELINE.md)。**禁止**将历史 `mathfix`、`toolkit-recovery` 派生镜像当作当前默认环境；[2026-12-07 迁移记录](environment/MIGRATION_20261207.md) 仅供历史追溯。
 - **现有 FinQA 启动脚本属于历史工具入口，并未根据 FULL-V1 协议完成重构**。它可能硬编码 50 Step、LR、Group Size、保存频率、HCCL 接口、旧镜像 tag，且 Run Manifest 不完整；**不得原样复制旧命令宣称执行 FULL-V1**。先审计并产生可执行的新配置、测试及验收。
-- 新模型和训练只由获授权的执行者在服务器进行；不在未经批准时占用 NPU、停止运行中任务、覆盖数据/模型/日志、构建派生镜像或上传敏感原始证据。
+- 用户已要求 Sol **按 Runbook §0 的有限包络自行完成 FinQA-SFT 与 GRPO/NGRPO 对照**：仅已有合法空闲本机 NPU、最多 8 卡和 1 个并发训练；SFT 最多 clean train 一遍，GRPO/NGRPO seeds42/43/44 每 Run 最多一遍；每条 Run 先冻结资源预算与失败/恢复门禁。**不自动购买资源、抢占现有作业、扩展 HPO/额外 Seed/Epoch、覆盖旧 Run 或上传敏感证据**。
 - GitHub 保留代码、测试、协议、小型脱敏结果和可核验 SHA；完整 Rollout、财报训练原文、权重、Checkpoint、密钥和主机敏感信息留在受控存储。
 - `SPECIFIED` 只是文档，`RUNTIME_VERIFIED` 要有实际退出码、运行环境、可追溯样本和独立评测。缺失填 `not_recorded`，失败写 `FAILED/BLOCKED`。
 
