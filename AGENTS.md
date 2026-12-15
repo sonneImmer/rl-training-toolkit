@@ -1,59 +1,51 @@
-# AGENTS.md — GPT-6.2 Sol 当前工作指令
+# AGENTS.md — GPT-6.2 Sol 自主实验执行规则
 
-> **当前日期 2026-12-14。本文优先约束执行，不是历史计划。** 研究工作分支 `docs/research-status-2026-12-04`；执行者先检查工作树和 HEAD，勿在 `main` 上误用旧文件，勿覆盖未提交数据和他人修改。
+> **当前有效指令：2026-12-15**。唯一可执行手册：[docs/research/FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。唯一进度/历史证据入口：[docs/research/TASK_BOARD.md](docs/research/TASK_BOARD.md)。研究方法：[EXPERIMENT_PROTOCOL.md](docs/research/EXPERIMENT_PROTOCOL.md)。**当旧文档出现“只能审计”“做完一个任务停止”“SFT/RL 必须下一条用户批准”时，以 2026-12-15 Runbook 的有限自主执行授权为准**。
 >
-> **第一件事：只读 [docs/research/FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)，然后看 [docs/research/TASK_BOARD.md](docs/research/TASK_BOARD.md) 的 CURRENT TASK。** 没有明确当前任务，不要自行从旧任务 ID 中挑任务。
+> 用户已要求：**Sol 能在无需每一步向用户要操作指导的情况下，把完整官方 FinQA 的新 SFT、GRPO/NGRPO 配对、Seed 复验与机制报告执行到底**；不允许自主扩大到 HPO、新算法、其他任务或不可控的算力消费。
 
-## 唯一当前目标
+## 一、开始前
 
-建立 **FINQA-FULL-V1 正式科研基线**，而不是修复旧 160 题实验或继续 HPO。
+1. 读取最新 [Runbook](docs/research/FINQA_FULL_V1_RUNBOOK.md) 全文、[Task Board](docs/research/TASK_BOARD.md) 最新证据、Git HEAD / 工作树状态。
+2. 优先**接续**已完成的官方 FinQA 源校验（2026-12-15 最新 Git 提交 `95d1ac2`）、8,281 条程序验证、原始 Parquet 转换和现有审计工件。不得从零重复、不得覆盖本地尚未提交的工作。
+3. 从当前阶段实际尚未通过的检查继续。不要把“需要数据审计 / 需要补脚本 / 需要 Patch 验证”当成终止理由：**这些就是 Sol 的具体任务**。可以自己修改本仓库相关代码、独立新版启动器和单测，执行离线检查、数据清洗、预检、Smoke。
+4. 每个 Gate 完成后写脱敏证据、更新 Task Board 的 **CURRENT PHASE**，**自动进入下一阶段**。跨会话若中断，下一轮按记录恢复当前阶段；不是每条 Chat 会话都等用户指导。
 
-- 完整官方 FinQA：原始 train **6,251**、dev **883**、test **1,147**。有效行数/去重/拒绝原因须根据实际输入重新计算；**不选择旧 160 题池作为新正式训练数据**。
-- 先完成 `FINQA-FULL-DATA-01`：数据、Verifier、Reward、难度、版本与 SHA 的只读审核。**当前阶段不启动 NPU 训练**。
-- 下一阶段需要新 `FINQA-SFT-V1`，从已核验 Qwen3-8B Base 与全量清洗后的 train 产生；禁止未经检查复用旧 SFT。再用**同一 SFT-V1** 做 GRPO/NGRPO 对照。
-- 机制顺序：难度 → Correctness → Reward → Advantage → **真实 Actor Update** → 独立 Dev 质量 → Token/NPU 成本。**不得为了显示更多指标而造指标，也不在没有机制证据时搜索 LR/Group Size。**
-- HPO/Recipe/迁移/数学/代码任务目前全部**暂停新跑数**，旧实验和结果见 [历史记录](docs/research/HISTORY.md)。此暂停是当前执行优先序，不是删除长期科学目标。
+## 二、用户批准的有限自运行范围
 
-## 不得越过的边界
+- 数据清理和静态难度/Token 审计；独立重建 clean FinQA train（原始 6,251，去重后有效数量实际决定），保护原始 Train/Dev/Test。
+- 对运行时 Patch、Reward 黄金测试、版本/镜像校验和**新 FULL-V1 SFT/RL 启动器**进行必要的可回滚代码修复和测试；不得改变 GRPO/NGRPO 算法含义、FinQA Reward 规则或基础镜像作为偷懒替代。
+- 在已有合法且空闲的本机 Ascend 资源上，按 Runbook §0 的明确限制：**最多同时 8 NPU/1 训练、SFT 最多 clean train 一遍、GRPO/NGRPO 仅 seeds 42/43/44 且每个 Run 最多 clean train 一遍**，加必要的最小 Smoke、独立 Dev 评测、最终机制报告。**各阶段不再单独请求聊天批准，但必须先校验资源可用性和冻结每条 Run 的实际预算**。
+- 不能买外部云资源、调度/抢占他人作业、修改共享权限、清理他人数据、扩大 Epoch/Seed 或 HPO。不具备已分配资源使用权、数据/镜像合法性或无法保证恢复时，HARD_BLOCK，保全证据后停止；不是自行绕过权限。
+- 原始 OpenPangu 基础镜像 + **容器运行时可回滚 Patch**，按 [IMAGE_BASELINE.md](environment/IMAGE_BASELINE.md) 实机核验；旧 `mathfix`、`toolkit-recovery` 派生镜像不得作为新训练默认基线。
 
-1. **只执行任务看板 CURRENT TASK**。数据审计、检查仓库/数据、读日志/镜像及离线测试无需把它们冒充模型训练；不自动推进下一阶段。
-2. 未获用户明确的 NPU 资源/长训练批准，**禁止**启停他人的训练、启动 SFT/RL、多卡长跑、重建 Docker 镜像、删除/覆盖 Checkpoint、修改共享实验目录或产生外部费用。
-3. 使用核验过的**原始 OpenPangu 基础镜像 + 容器运行时可回滚 Patch**，唯一规范 [IMAGE_BASELINE.md](environment/IMAGE_BASELINE.md)。历史 `mathfix` / `toolkit-recovery` 非默认。核验 Docker Image ID、verl SHA、Patch SHA 与 check/apply/check/restore，版本不符 `BLOCKED`，不静默自动构建派生镜像。
-4. **当前仓库 `tools/finqa/run_finqa_grpo.sh` 和 `run_finqa_sft.sh` 仍是旧工具**：旧脚本的固定 `train_batch_size`、50 Step、`lr`、`rollout.n`、`save_freq=-1`、`test_freq=-1` 不等于 FULL-V1 设计。严禁直接运行旧启动命令以充当新正式实验。要先检查有效训练覆盖、resolved Hydra config、真实保存与评测流程。
-5. 数据原始 train/dev/test 严格隔离；Test 不能用于调参、Prompt 修改、筛选或试跑。FinQA 的 Reward 上界为 4.0，本仓库 NGRPO `max_reward` 应等于真实上界（当前为 4.0），不是旧通用示例的 1.0。
-6. 不把 `advantage != 0` 当成真实 Grad；不把训练 Reward 当独立效果；不把未知 Verifier 当错误；不把 Token Signal 当真实逐 Token 梯度；不把算法标签当实现证据。
-7. 历史 12/04 和 12/14 的结果**保留**，但不得与本次新 SFT/完整 FinQA 对照混合；没有新 Run Manifest / SHA / 原始日志，只能写 `server_reported`。
-8. Git 不得推送模型权重、原始敏感金融数据、完整 Rollout、服务器内网信息、密钥、checkpoint；只提交版本化代码、测试、脱敏摘要与可审计证据链接。
+## 三、遇到问题怎么做：先修、再审，不向用户要无谓确认
 
-## Sol 实际工作程序
+| 当前问题 | 必须行动 |
+|---|---|
+| 有一条完整 Train–Dev Prompt 重复 | 仅在新 clean train 排除冲突训练行，保存其 ID/Hash，重新查重；不改官方源、Dev/Test |
+| 25 条仅题面重复 | 逐项核对上下文/答案；不是完整内容泄漏就记录保留，无法证明独立则保守排除对应 train 行 |
+| 缺 Tokenizer 统计、静态难度桶、Reward 测试 | 自己跑核验、补现有测试；SFT 经验 `p0` **在新 SFT 完成后**才算，不用未完成的 p0 阻断 SFT |
+| 旧 SFT/RL 脚本不适用于全量 train | 新增受控 FULL-V1 入口并单测、验证 resolved Hydra 参数与保存/评测；不复用旧 50/100 Step 的“全量”结论 |
+| 暂态依赖/OOM/轻微脚本故障 | 在不改变研究语义及共享环境前提下修复，最多重试两次，记录全部失败与配置 |
+| 环境和当前阶段验收 PASS | **马上 AUTO_ADVANCE**，无需提交一次报告就停止等待 |
+| 真实硬阻断（无权限/无空闲资源/镜像失配无法安全修复/严重数据污染/预算超界） | **HARD_BLOCK**，列出哪条检查、实际命令/退出码、做了什么修复和为何不允许继续 |
 
-**每回合只完成一项任务。**
+**禁止笼统使用 `BLOCKED: need audit`；只有已尝试补审计仍无法安全通过的具体门禁，才使用 `HARD_BLOCK`。**
 
-1. 读 `docs/research/FINQA_FULL_V1_RUNBOOK.md` 当前步骤，核对 `docs/research/TASK_BOARD.md` 的 `CURRENT TASK`、分支与本地修改。
-2. 审核输入路径、文件、脚本 CLI、实际镜像/数据/model hash，列出 `expected`；不假设旧文档所述环境当前存在。
-3. 只读核对/允许的离线改动 → 运行实际测试 → 保存 `actual`、命令/退出码、失败原因；修改代码先写验收，记录变更与回滚。
-4. 更新 `TASK_BOARD` 当前状态与末尾交接（历史不回写）；相关代码/文档提交在当前工作分支；报告提交 SHA。
-5. 停止。**不要自己从数据审计自动推进 SFT 或 RL**；待下一次明确授权。
+## 四、研究语义与证据边界
 
-验收等级：`SPECIFIED`（文字计划）→ `UNIT_VERIFIED`（黄金测试）→ `INTEGRATION_VERIFIED`（端到端源数据）→ `RUNTIME_VERIFIED`（真实主机和独立证据）。失败用 `FAILED`，缺授权或关键输入用 `BLOCKED`；不能把文档变更登记成真实训练成功。
+- 全量训练指采用官方 FinQA train 的**合格清洗全集**为数据池，并记录每条 Run 的真实唯一题覆盖/重复次数；单纯指向 6,251 行 Parquet 不表示已经遍历完整题池。
+- 同一任务 GRPO/NGRPO 从**同一新 SFT-V1 Hash**重启，预注册共同参数及独立 Dev **883**，保留官方 Test **1,147** 直到最终冻结一次性测试。旧 160 题/SFT/HPO 仅历史探索。
+- Verifier `is_correct`、训练 Reward、非零 Advantage、真实 Actor 参数更新必须区分。缺 Actor/成本实录写 `not_recorded`；不能制造完整因果结论。
+- SFT 对每题的经验成功率 `p0` 来自冻结**新 SFT-V1**，不能先于 SFT 要求它，不能用旧 SFT 替代。
+- 旧 FinchQA 训练脚本的 `trainer.save_freq=-1`、`test_freq=-1`、固定 LR/Group Size 只作为工程参考。完成新 FULL-V1 启动器后才可发起正式 Run。
 
-## 其他资料如何使用
+## 五、提交与停止
 
-- 科学假设与实验资格：[EXPERIMENT_PROTOCOL.md](docs/research/EXPERIMENT_PROTOCOL.md)；项目研究总控：[RESEARCH_MASTER_PLAN.md](docs/RESEARCH_MASTER_PLAN.md)。
-- 数据/Reward/Actor 诊断可参考 [ABDE_AGENT_EXECUTION_CHECKLIST.md](docs/ABDE_AGENT_EXECUTION_CHECKLIST.md)、[ACCEPTANCE_FIRST_EXECUTION_PLAN.md](docs/ACCEPTANCE_FIRST_EXECUTION_PLAN.md)，但**它们不是新的任务队列**。
-- Dashboard 代码与展示不是当前阻断项；不执行旧 UI 计划。历史源码和历史实验记录保留在 Git，不通过旧 README、历史环境迁移或 2026-11 快照决定当前下一步。
-- 特别注意 `src/rl_diagnostics/evaluators/code_evaluator.py` 的普通子进程**不是安全沙箱**。未来代码训练必须先验收隔离执行。
+- 每阶段在工作分支提交必要的代码/测试/脱敏证据，按 [Runbook §7](docs/research/FINQA_FULL_V1_RUNBOOK.md) 更新状态；保留工作树原有未提交改动，不做 `reset --hard` 或覆盖已有训练目录。
+- 文件仓库**不能提交**模型权重、Checkpoint、原始财报/完整 Rollout、密钥、内网路径/拓扑。真实 Run 证据应在服务器受控存储，Git 只放不敏感的 Hash/摘要/关联路径。
+- **阶段 PASS → 自动继续；只有 HARD_BLOCK 或完整完成 FINQA-FULL-V1 机制报告才停止这批研究。** 完成后不要自行启动 HPO、MATH 或代码生成任务。
+- 下次上下文丢失时先读取最新 HEAD、Runbook、Task Board、已有 `artifacts/finqa-full-v1/` 证据而不是重新规划研究路线。
 
-## 必须提交的交接格式
-
-```text
-Task ID + current branch/HEAD + git status:
-输入 SHA、验证的实际数据行数与过滤原因:
-实际命令、退出码、expected / actual:
-证据工件路径、是否脱敏:
-已验证 / 未验证 / BLOCKED:
-是否启动 NPU 训练（默认：否）:
-变更和回滚:
-Commit SHA:
-下一项最小任务（不自动执行）:
-```
+**本文件覆盖 2026-12-14 同名文件中“一个 Task 完毕即停止”和“每阶段另等授权”的旧写法。**
