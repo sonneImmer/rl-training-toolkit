@@ -8,7 +8,7 @@
 
 ## 正式研究执行路径
 
-1. **当前 P0，接续未完成审计**：`FINQA-FULL-DATA-01`。已有官方 6,251/883/1,147 源验证及 8,281 条黄金程序通过；Sol 继续修复一条完整 Prompt 重复、补 Tokenizer/静态难度、Reward 与镜像验证。可修复检查不算硬阻断，**不必再次问用户**。
+1. **2026-12-17 当前 P0：`NGRPO-FAILURE-01`**。完整数据审计与新 SFT（Dev 403/883）、GRPO Seed42（625/625 Step，最终 401/883）已由服务器摘要报告完成。NGRPO Seed42 因 20h 超时停在 Actor Step172，训练 Rollout 明显异常，Step156 独立 Dev 评测挂载失败。Sol 应直接根据 [专项诊断执行页](docs/research/NGRPO_FAILURE_01.md) 修复评测和检查已有日志，**不要重复训练或先跑 Seed43/44**；详情见 [Seed42 日志摘要](artifacts/finqa-full-v1/seed42_progress_20261217.md)。
 2. **前置条件通过后自动推进（已限定自主执行范围）**：从经核验的 Qwen3-8B Base，在**完整清洗后的官方 train** 上新建 `FINQA-SFT-V1`，不能默认继承旧实验的 SFT；先审计覆盖率和训练总预算，不能把旧脚本默认 50 Step 解释成完整训练。
 3. **SFT/Smoke 验收后自动推进**：从**同一个 SFT-V1 Checkpoint** 开展 GRPO/NGRPO 受控实验；先各自 1-Step Smoke，再 seed 42 正式对照，通过后补 seed 43/44。逐条记录实际唯一题数、采样次数、生成 Token、更新数和 NPU 成本。
 4. **机制分析**：比较分桶正确性/Reward/Advantage/实际 Actor 更新/独立 Dev 质量；**暂缓 HPO、Recipe 正式发布、跨任务新增训练**，直至产生明确机制假设和后续授权。
