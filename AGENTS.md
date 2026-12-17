@@ -7,9 +7,11 @@
 ## 一、开始前
 
 1. 读取最新 [Runbook](docs/research/FINQA_FULL_V1_RUNBOOK.md) 全文、[Task Board](docs/research/TASK_BOARD.md) 最新证据、Git HEAD / 工作树状态。
-2. 优先**接续**已完成的官方 FinQA 源校验（2026-12-15 最新 Git 提交 `95d1ac2`）、8,281 条程序验证、原始 Parquet 转换和现有审计工件。不得从零重复、不得覆盖本地尚未提交的工作。
+2. **2026-12-17 新状态**：最新服务器记录在 `artifacts/finqa-full-v1/seed42_progress_20261217.md`。新 SFT 与 GRPO Seed42 已完成；NGRPO Seed42 超时且 Step156 Dev 评测挂载失败。**立即执行 [NGRPO-FAILURE-01](docs/research/NGRPO_FAILURE_01.md)**，修评测并分析已有 Rollout/配置。不得重做数据审计/SFT、直接补跑 Seed43/44、重启完整 NGRPO 或无条件续长训。不得覆盖未提交的本地工作。
 3. 从当前阶段实际尚未通过的检查继续。不要把“需要数据审计 / 需要补脚本 / 需要 Patch 验证”当成终止理由：**这些就是 Sol 的具体任务**。可以自己修改本仓库相关代码、独立新版启动器和单测，执行离线检查、数据清洗、预检、Smoke。
 4. 每个 Gate 完成后写脱敏证据、更新 Task Board 的 **CURRENT PHASE**，**自动进入下一阶段**。跨会话若中断，下一轮按记录恢复当前阶段；不是每条 Chat 会话都等用户指导。
+
+**当前 NGRPO 的评测/分析属于自主权限内的工程与研究任务；但恢复训练必须符合原始已冻结预算和已有合法空闲资源。即使不能继续训练，也须完成基于现有数据的机制/失败报告，不能只说“需要诊断”就停止。**
 
 ## 二、用户批准的有限自运行范围
 
