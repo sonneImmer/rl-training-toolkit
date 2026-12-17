@@ -9,9 +9,9 @@
 | 项目 | 当前状态 |
 |---|---|
 | **项目** | `FINQA-FULL-V1`，官方完整 FinQA train + 新 SFT + GRPO/NGRPO 对照 |
-| **阶段** | **`DATA-AUDIT` / `IN_PROGRESS`**（继承 Sol 已执行的审计，不重跑） |
-| 已经完成 | 官方 source commit `0f16e2867befa6840783e58be38c9efb9229d742`；原始 rows 6251/883/1147；8,281 条程序验证零失败；SFT/RL Parquet 转换成功；按 ID 统计唯一 |
-| 下一步必须自己处理 | 清洗 train 的 1 条完整 Train–Dev Prompt 重复（从 clean train 排除）；核查 25 个仅题面重合；用真实 Qwen3 tokenizer 复核长度；统计 SFT 前静态难度；补 Reward 黄金测试；核验官方原始镜像/运行时 Patch；完善 FULL-V1 启动器/Manifest |
+| **阶段** | **`RL-SEED42` / NGRPO 超时，配对未完成** |
+| 已经完成 | 清洗后 Train 6,250 题；SFT 391 步；经验难度标定 1,024 题；双算法一步冒烟通过；GRPO seed 42 完成 625 步及四次 Dev 评测 |
+| 下一步 | 修复 NGRPO 第 156 步检查点评测的挂载路径；分析输出退化及是否可在既定预算内恢复。seed 43/44 尚未启动。详见[脱敏日志摘要](../../artifacts/finqa-full-v1/seed42_progress_20261217.md)。 |
 | **本阶段结束后** | **`AUTO_ADVANCE` 至 `ENV-PREFLIGHT` → `SFT` → `RL-SMOKE` → `RL-SEED42` → `RL-SEED43-44` → `MECH`**。不得因为“先完成数据审计/写好报告”就停止 |
 | 允许启动 NPU | **有限授权**：仅已分配且空闲的服务器，最多 8 NPU / 1 并发训练；SFT 1 次 clean train 遍历 + GRPO/NGRPO seeds42/43/44 各最多 1 次 clean train 遍历；各 Run 先冻结实际步数/生成量/资源预算并通过 Smoke，超范围硬停止；**不需要每个 Gate 重新询问用户** |
 | 仍禁止 | 外部付费、抢占他人任务、修改共享权限、派生 Docker 镜像、HPO、额外算法/任务、无限 Epoch、删除旧 Run / 原始官方数据 / Test 泄漏 |
