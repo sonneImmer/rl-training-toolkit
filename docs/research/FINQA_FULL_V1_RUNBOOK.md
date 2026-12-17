@@ -78,6 +78,14 @@ COMPLETE：提交证据并汇报；绝不自行进入 HPO/数学/代码
 - SFT-V1 后抽样校准 `p0`（记录每题与采样数和上下文/解码），冻结实验难度桶；不要求在 SFT 前先得 `p0`。这些采样属于测量，不用于回写 SFT 权重。
 - SFT-V1 的 checkpoint Hash、数据 SHA、环境与 Patch、完成状态可追溯后，**继续 GRPO/NGRPO**，不等用户再批准。
 
+## 2026-12-17 运行中异常优先规则（覆盖正常自动前进）
+
+**已报告的新事实**：新 SFT 完成（403/883）；GRPO Seed42 完成 625/625（最终 401/883）；NGRPO Seed42 在约 Step172 后触发 20h timeout（exit124）、Rollout 格式显著异常，Step156 Dev 评测由于挂载路径错误失败。参见 [Seed42 进展摘要](../../artifacts/finqa-full-v1/seed42_progress_20261217.md)。
+
+**当前 Sol 应直接执行 [NGRPO-FAILURE-01](NGRPO_FAILURE_01.md)**：先修复**已有** Step156 Checkpoint 的 Dev883 评测，再逐 Step 排查生成格式、采样截断、Reward/Advantage、实际运行配置及性能耗时；不重训，不启动 Seed43/44。所有可修复工程错误由 Sol 自行处理，只有超出原有资源/训练预算或改变研究方案才停止新训练并提交决策。**即使无法恢复训练，也应自主完成现有数据的机制和失败报告，不能因为“需要诊断”停止分析。**
+
+原本的 `RL-SEED42 → RL-SEED43-44` 自动前进**暂时受控冻结**：只有 NGRPO 通过独立评测、配置一致性与预算门禁，且可在**不追加已经耗尽的运行时上限**的条件下恢复并完成原 Seed42，才恢复正常前进。否则记录 `INCONCLUSIVE/FAILED`、完成 `MECH-FINQA-01` 的已有数据分析部分；**不得用 GRPO 单边完成判定 GRPO 优于 NGRPO**。
+
 ## 4. GRPO / NGRPO 全量对照：同起点、自动推进
 
 1. **各 1-Step Smoke**：GRPO、NGRPO 均从**同一** `FINQA-SFT-V1` 初始权重加载；确认 Rollout UID、Reward、真实记录的 Advantage、Actor Update、日志/Checkpoint 与退出码。NGRPO 上界必须为 `4.0`。Smoke 不计算为独立正式 Run。
@@ -110,6 +118,7 @@ COMPLETE：提交证据并汇报；绝不自行进入 HPO/数学/代码
 | 当前阶段证据通过 | **AUTO_ADVANCE**：写 Gate PASS/真实文件后立即进入下一阶段 |
 | 无官方数据/基础镜像、无法恢复的 Patch/Reward 语义冲突、train/dev/test 泄漏无法安全消除、无合法空闲资源、超出已分配算力额度、未知敏感数据权限、重复修复仍失败 | **HARD_BLOCK**：保存现场与失败证据；**不得猜测、购买资源、覆盖原数据或继续训练** |
 | 部分后续 Run 失败但已完成 Run 仍有效 | **CONTINUE_ANALYSIS**：保留失败并完成可以完成的机制报告；标 `INCONCLUSIVE`，不无限重跑 |
+| NGRPO Seed42 超时、输出无效、现有 Checkpoint 评测失败 | **DIAGNOSE/AUTO_FIX**：优先执行 [NGRPO-FAILURE-01](NGRPO_FAILURE_01.md)；修评测与读取现有 Rollout，不重跑625-Step、不先做 Seeds43/44；若无法在原预算恢复，继续部分机制报告而非无限等待 |
 
 Sol 不得写“需要审计，因此停止”这种没有**具体失败条件、命令、退出码及尝试过的解决动作**的交接。**审计本来就是 Sol 的执行步骤**。
 
