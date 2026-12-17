@@ -7,7 +7,7 @@
 ## 一、开始前
 
 1. 读取最新 [Runbook](docs/research/FINQA_FULL_V1_RUNBOOK.md) 全文、[Task Board](docs/research/TASK_BOARD.md) 最新证据、Git HEAD / 工作树状态。
-2. **2026-12-17 新状态**：最新服务器记录在 `artifacts/finqa-full-v1/seed42_progress_20261217.md`。新 SFT 与 GRPO Seed42 已完成；NGRPO Seed42 超时且 Step156 Dev 评测挂载失败。**立即执行 [NGRPO-FAILURE-01](docs/research/NGRPO_FAILURE_01.md)**，修评测并分析已有 Rollout/配置。不得重做数据审计/SFT、直接补跑 Seed43/44、重启完整 NGRPO 或无条件续长训。不得覆盖未提交的本地工作。
+2. **2026-12-17 最新状态**：Sol 已完成 [NGRPO-FAILURE-01](docs/research/NGRPO_FAILURE_01.md) 的 Step156 复评与逐步日志/配置复算，见 [结果](artifacts/finqa-full-v1/ngrpo_failure_01_summary.md)。**当前唯一新任务：[NGRPO-MECH-02](docs/research/NGRPO_MECH_02.md)**：A 原始输出格式，B 首次 Actor 更新与下一批生成，C 必要时≤64×4条 SFT 只推理对照，D 机制归因报告。依次自行执行，不重做审计/SFT/Step156复评，不启动 Seed43/44、不重训或续长训；保留本地未提交修改。
 3. 从当前阶段实际尚未通过的检查继续。不要把“需要数据审计 / 需要补脚本 / 需要 Patch 验证”当成终止理由：**这些就是 Sol 的具体任务**。可以自己修改本仓库相关代码、独立新版启动器和单测，执行离线检查、数据清洗、预检、Smoke。
 4. 每个 Gate 完成后写脱敏证据、更新 Task Board 的 **CURRENT PHASE**，**自动进入下一阶段**。跨会话若中断，下一轮按记录恢复当前阶段；不是每条 Chat 会话都等用户指导。
 
