@@ -1,22 +1,22 @@
 # FINQA-FULL-V1 — Sol 自动执行任务看板
 
-> 更新：**2026-12-15**；实际服务器证据截至远端提交 `95d1ac2`（原数据审计结果）。**唯一执行方式见 [FINQA_FULL_V1_RUNBOOK](FINQA_FULL_V1_RUNBOOK.md)；[AGENTS.md](../../AGENTS.md) 允许在限定实验范围内连续推进，不再每个阶段单独等聊天授权。** 研究目标：[总控](../RESEARCH_MASTER_PLAN.md)，历史旧实验：[HISTORY](HISTORY.md)。
+> 更新：**2026-12-17**；最新服务器执行摘要截至提交 `a75b334`（2026-12-17 09:32 CST）。**唯一执行方式见 [FINQA_FULL_V1_RUNBOOK](FINQA_FULL_V1_RUNBOOK.md)；[AGENTS.md](../../AGENTS.md) 允许在限定实验范围内连续推进，不再每个阶段单独等聊天授权。** 研究目标：[总控](../RESEARCH_MASTER_PLAN.md)，历史旧实验：[HISTORY](HISTORY.md)。
 >
-> **文档允许下一阶段执行 ≠ 任何新训练已发生**。当前只看到此前官方数据验证和转换的 Git 证据，不声称 SFT/RL 已运行。
+> **证据口径**：Sol 已报告 SFT 与 GRPO Seed42 实际训练完成，NGRPO Seed42 超时；GitHub 目前存的是脱敏摘要、未附完整服务器日志/权重，不将摘要等同独立复验。
 
 ## CURRENT PHASE（Sol 当前应执行）
 
 | 项目 | 当前状态 |
 |---|---|
 | **项目** | `FINQA-FULL-V1`，官方完整 FinQA train + 新 SFT + GRPO/NGRPO 对照 |
-| **阶段** | **`RL-SEED42` / NGRPO 超时，配对未完成** |
-| 已经完成 | 清洗后 Train 6,250 题；SFT 391 步；经验难度标定 1,024 题；双算法一步冒烟通过；GRPO seed 42 完成 625 步及四次 Dev 评测 |
-| 下一步 | 修复 NGRPO 第 156 步检查点评测的挂载路径；分析输出退化及是否可在既定预算内恢复。seed 43/44 尚未启动。详见[脱敏日志摘要](../../artifacts/finqa-full-v1/seed42_progress_20261217.md)。 |
-| **本阶段结束后** | **`AUTO_ADVANCE` 至 `ENV-PREFLIGHT` → `SFT` → `RL-SMOKE` → `RL-SEED42` → `RL-SEED43-44` → `MECH`**。不得因为“先完成数据审计/写好报告”就停止 |
+| **阶段** | **`NGRPO-FAILURE-01` / `DIAGNOSE`（Seed42 子阶段）**；GRPO 完成、NGRPO 超时，尚未得到可信配对结果 |
+| 已经完成 | Sol 报告：clean Train 6,250；SFT 391 Step，Dev **403/883**；经验难度标定 1,024×16；GRPO/NGRPO 双 Smoke；GRPO Seed42 **625/625 Step**，四次 Dev **398/400/396/401**；NGRPO 最后 Actor Step172，20h 超时 exit124；Step156 Checkpoint 已落盘但独立 Dev 评测 exit1（挂载路径） |
+| **下一步由 Sol 自主执行** | **[NGRPO-FAILURE-01 专项执行页](NGRPO_FAILURE_01.md)**：修复已存在 Step156 Checkpoint 的 Dev883 评测路径，按 Step 追溯 6,920 条 Rollout、比较 GRPO/NGRPO 真实配置与早期生成，区分评测故障/实现不一致/训练退化；仅原有预算允许时恢复同一 Run，否则提交部分机制报告与失败证据。**禁止另起 625-Step 或直接 Seed43/44。** |
+| **本阶段结束后** | `EVAL_FIXED/CONFIG_MISMATCH/TRAINING_DEGENERATION/ROOT_CAUSE_UNKNOWN` 具体分流，见 [NGRPO-FAILURE-01 §5](NGRPO_FAILURE_01.md)；有证据且预算允许才恢复原 Seed42，达到可信配对后才 Seed43/44；否则**自动做已有数据的 MECH 分析**，不反复询问、不无限续训。 |
 | 允许启动 NPU | **有限授权**：仅已分配且空闲的服务器，最多 8 NPU / 1 并发训练；SFT 1 次 clean train 遍历 + GRPO/NGRPO seeds42/43/44 各最多 1 次 clean train 遍历；各 Run 先冻结实际步数/生成量/资源预算并通过 Smoke，超范围硬停止；**不需要每个 Gate 重新询问用户** |
 | 仍禁止 | 外部付费、抢占他人任务、修改共享权限、派生 Docker 镜像、HPO、额外算法/任务、无限 Epoch、删除旧 Run / 原始官方数据 / Test 泄漏 |
-| 当前状态口径 | 旧 Sol 审计报告写 `BLOCKED` 是旧“每个阶段必须停止”规则下的交接标记；实际还需要完成的可修复检查属于 **IN_PROGRESS**，不要将其当作不可修复的 HARD_BLOCK |
-| 证据路径 | [data_audit.json](../../artifacts/finqa-full-v1/data_audit.json) · [validation_report.md](../../artifacts/finqa-full-v1/validation_report.md) · [source_validation.json](../../artifacts/finqa-full-v1/source_validation.json) |
+| 当前状态口径 | **NGRPO 超时并非仅“需要更多审计”**：是有 `exit124`、晚期长度顶满和无效 Rollout 的真实异常；只有诊断才能判断工程问题还是训练行为退化，现阶段不能宣称 NGRPO 比 GRPO 差。无需重新开始数据审计/SFT。 |
+| 证据路径 | [最新 Seed42 日志摘要](../../artifacts/finqa-full-v1/seed42_progress_20261217.md) · [原始数据审计（旧时点）](../../artifacts/finqa-full-v1/data_audit.json) · [可执行诊断](NGRPO_FAILURE_01.md)；旧 `data_audit.json` 中的 `BLOCKED/training_started=false` 是 12/14 快照，**不能解释成当前训练状态**。 |
 
 ## 自动连续执行队列（仅限本批 FinQA）
 
@@ -26,18 +26,18 @@
 | `ENV-PREFLIGHT` → `SFT` | 原始基础镜像 Image ID/verl/运行时 Patch、合法空闲 NPU、完整预算/版本、FULL-V1 SFT/RL 新启动器已审查并通过最小测试 |
 | `SFT` → `RL-SMOKE` | Qwen3-8B Base 形成新 SFT-V1，clean train 实际覆盖一遍或报告完整性限制，checkpoint 可恢复，Dev 883 逐题评测，`p0` 采样与冻结桶（**不是 SFT 前置**） |
 | `RL-SMOKE` → `RL-SEED42` | GRPO/NGRPO 各 1 Step 通过、同一 SFT checkpoint，NGRPO `max_reward=4.0`，真实 Reward/Advantage/Actor/保存路径可核查 |
-| `RL-SEED42` → `RL-SEED43-44` | GRPO/NGRPO 匹配清洗全集与覆盖预算，各 Run 原始配置/Token/NPU/Dev/checkpoint/退出码可查；不自动调参 |
+| `RL-SEED42` → **先 `NGRPO-FAILURE-01`** | NGRPO Step156 Dev 评测因挂载路径失败；优先恢复评测、分析 Rollout/Reward/Advantage 和真实配置；不重新训练。**未完成可信 Seed42 配对，不允许进入 Seed43/44**。如果不能在原预算内修复/恢复，自动完成现有证据的部分机制报告 |
 | `RL-SEED43-44` → `MECH` | Seeds43/44 成对运行或有可信、可定位的失败及允许范围内 ≤2 重试；不挑选赢家 |
 | `MECH` → `COMPLETE` | 分层的 Correctness、Reward、Advantage、真实 Actor 证据（缺实录则 `not_recorded`）、独立 Dev 和成本、负例与适用边界报告；**到此才停止本研究批次** |
 
-**决定下一步的规则**：`PASS → AUTO_ADVANCE`；可修复缺测/代码问题 → `AUTO_FIX/CONTINUE`；权限/安全/真正不可修复环境问题 → `HARD_BLOCK` 并附测试与失败证据。严禁只写“需要审计”就停止或向用户索要下一条操作口令。详情见 Runbook §6。
+**决定下一步的规则**：NGRPO Step156 评测/日志分析等可执行工程任务 → `CONTINUE/AUTO_FIX`；同 Seed42 实验能够在**既有剩余预算**内可信恢复 → `AUTO_ADVANCE`；发现模型机制退化或预算耗尽 → `CONTINUE_ANALYSIS/INCONCLUSIVE`，自动完成现有报告，**不要自行增加训练**；真正权限/资产硬障碍 → `HARD_BLOCK`。详见 [专项诊断](NGRPO_FAILURE_01.md)。
 
 ## 范围边界与研究记录
 
 - 完整官方 FinQA Train 原始 6,251；有效 clean train 实际数量取决于查重与长度筛选。Dev 883、Test 1,147 不混入训练；Test 最终冻结后才考虑一次性使用。
 - 12 月 4/14 日的 160 题训练与 HPO 不用于选新基线超参或判断本批 GRPO/NGRPO 正式优劣，历史数据留 [HISTORY](HISTORY.md)。
 - 三任务×两算法×三 Seed 的 18 条目标矩阵仍是远期研究安排；**这次自主包络只含 FinQA 的 6 条 RL Run 和新 SFT**。MATH/代码需另立授权。
-- 当前未上传完整权重、原始运行日志或新训练数据；未实际执行的检查不升级 `RUNTIME_VERIFIED`。
+- 本次 Git 已上传 Seed42 脱敏实验摘要与 Run ID，但**没有完整原始运行日志、Checkpoint、模型权重、完整 Hydra 配置或逐题 Dev 结果**；不得据此把配对研究升级为 `RUNTIME_VERIFIED` 或算法优劣结论。
 
 ## 每阶段必须追加一条运行交接
 
