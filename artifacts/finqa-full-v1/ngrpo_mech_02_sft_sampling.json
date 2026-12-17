@@ -1,0 +1,9 @@
+{
+  "status": "SKIPPED_WITH_REASON",
+  "reason": "Both seed-42 Step 1 batches were collected before the first Actor update and are attributable to the shared SFT-V1 initialization by the run manifests and trainer order. Each had 0 of 40 strictly formatted responses under training sampling.",
+  "observed_training_prompts_per_run": 10,
+  "observed_samples_per_run": 40,
+  "new_samples": 0,
+  "new_npu_device_hours": 0,
+  "limitation": "A per-request rollout-engine weight hash was not recorded. The batches establish a common initial format problem on these prompts and do not estimate the rate across the full training set."
+}

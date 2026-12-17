@@ -1,0 +1,2652 @@
+{
+  "dev_all": {
+    "rows": 883,
+    "primary": {
+      "terminator_missing": 208,
+      "trailing_extra": 416,
+      "valid": 251,
+      "leading_extra": 7,
+      "program_missing": 1
+    },
+    "multiple_labels": {
+      "extra_lines": 256,
+      "too_few_lines": 2,
+      "field_order_or_missing": 630,
+      "leading_extra": 7,
+      "trailing_extra": 417,
+      "think_markup": 0,
+      "terminator_missing": 630,
+      "terminator_repeated": 0,
+      "terminator_not_own_line": 0,
+      "program_missing": 1,
+      "at_token_cap": 257,
+      "control_or_replacement": 0,
+      "visible_special_token": 0
+    },
+    "examples": {
+      "terminator_missing": [
+        {
+          "output_sha256": "bda212cc8b1cf2abc741c2c347f76284eab7867f06c63d28e70c7a94e4cec3de",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 36,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "5ac24fa60c4ff659a020cf423acbd5f0014479c0667c8afe244c8f50aeae6d3d",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 38,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "efde18a84b91c54125687d55dc6240286e373a0d936de67d8b66e596f1847f48",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 36,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        }
+      ],
+      "trailing_extra": [
+        {
+          "output_sha256": "dba30db0181ae19e350db130679ebf9e7e89d98d68ab8d487795b78535e5f3f8",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "extra"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 53,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "0d517ec73ef57b046801d0c2498db746dbcbb214533fae2b225ff6decc5324bd",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "extra"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 43,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "83ac3b1775db2fc2fc7c7fc21f06034e5a9b4b95c1044ba876331d3c79e239fb",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "extra"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 44,
+          "reward_reason": "invalid_output_format"
+        }
+      ],
+      "valid": [
+        {
+          "output_sha256": "3dcb84164b30d891d7fae8fc6de05948d396f5e6e17b1bb356ee4e8d8079f1ee",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "end:"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 39,
+          "reward_reason": "wrong_execution_result"
+        },
+        {
+          "output_sha256": "72dccecae46fe6f0d653fe6820e4ac5ab2689ef7afe88c53f44cbf2c278d21ba",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "end:"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 38,
+          "reward_reason": "correct"
+        },
+        {
+          "output_sha256": "416abaa1dcb79d0e7a8bac557306c9e02499ea68a73a00f83c7b183f05a49578",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "end:"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 35,
+          "reward_reason": "correct"
+        }
+      ],
+      "leading_extra": [
+        {
+          "output_sha256": "c0447479871ffb8d37fafc304de968a4ddc08f96a15adc4e7e3328b7449d27d7",
+          "line_structure": [
+            "extra",
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 38,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "1a71eee7c7ed85baa968b7ec0e33fcbdcbfec40fb083096fada7de4b4a834bde",
+          "line_structure": [
+            "extra",
+            "answer:",
+            "program:",
+            "evidence:",
+            "end:"
+          ],
+          "nonempty_lines": 5,
+          "tokens": 59,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "6d6fbbba3679a67c824792685cc9882cd1aadc14e05c969ef3874da87f37fd57",
+          "line_structure": [
+            "extra",
+            "answer:",
+            "program:",
+            "evidence:",
+            "end:"
+          ],
+          "nonempty_lines": 5,
+          "tokens": 66,
+          "reward_reason": "invalid_output_format"
+        }
+      ],
+      "program_missing": [
+        {
+          "output_sha256": "1da3b5bf8e32c902a53dd26d2abf4bf2ca86c4c2df2d4b0ff17bdbe7ee1ebb7d",
+          "line_structure": [
+            "answer:"
+          ],
+          "nonempty_lines": 1,
+          "tokens": 256,
+          "reward_reason": "missing_program"
+        }
+      ]
+    },
+    "finish_reasons": {
+      "length": 257,
+      "stop": 626
+    },
+    "format_disagreements": 0,
+    "parser_reward_flow": [
+      {
+        "category": "leading_extra",
+        "format_valid": false,
+        "reason": "invalid_output_format",
+        "count": 7
+      },
+      {
+        "category": "program_missing",
+        "format_valid": false,
+        "reason": "missing_program",
+        "count": 1
+      },
+      {
+        "category": "terminator_missing",
+        "format_valid": false,
+        "reason": "invalid_output_format",
+        "count": 208
+      },
+      {
+        "category": "trailing_extra",
+        "format_valid": false,
+        "reason": "invalid_output_format",
+        "count": 416
+      },
+      {
+        "category": "valid",
+        "format_valid": true,
+        "reason": "correct",
+        "count": 115
+      },
+      {
+        "category": "valid",
+        "format_valid": true,
+        "reason": "correct_program_inconsistent_answer",
+        "count": 70
+      },
+      {
+        "category": "valid",
+        "format_valid": true,
+        "reason": "invalid_program",
+        "count": 1
+      },
+      {
+        "category": "valid",
+        "format_valid": true,
+        "reason": "wrong_execution_result",
+        "count": 65
+      }
+    ],
+    "semantic_disagreements": 0
+  },
+  "dev_semantic_format_failures": {
+    "rows": 275,
+    "primary": {
+      "terminator_missing": 108,
+      "trailing_extra": 163,
+      "leading_extra": 4
+    },
+    "multiple_labels": {
+      "extra_lines": 134,
+      "too_few_lines": 0,
+      "field_order_or_missing": 274,
+      "leading_extra": 4,
+      "trailing_extra": 164,
+      "think_markup": 0,
+      "terminator_missing": 274,
+      "terminator_repeated": 0,
+      "terminator_not_own_line": 0,
+      "program_missing": 0,
+      "at_token_cap": 133,
+      "control_or_replacement": 0,
+      "visible_special_token": 0
+    },
+    "examples": {
+      "terminator_missing": [
+        {
+          "output_sha256": "bda212cc8b1cf2abc741c2c347f76284eab7867f06c63d28e70c7a94e4cec3de",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 36,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "5ac24fa60c4ff659a020cf423acbd5f0014479c0667c8afe244c8f50aeae6d3d",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 38,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "efde18a84b91c54125687d55dc6240286e373a0d936de67d8b66e596f1847f48",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 36,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        }
+      ],
+      "trailing_extra": [
+        {
+          "output_sha256": "dba30db0181ae19e350db130679ebf9e7e89d98d68ab8d487795b78535e5f3f8",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "extra"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 53,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "2e8f1ec16bbafcafff515c1ebf2d7aa4f7b655a0a59b32a98ef052a13e80822d",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "extra"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 46,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "119f5e4b66ad839c927c458f15c7312dec2a8dc1a829edded1be008272e41773",
+          "line_structure": [
+            "answer:",
+            "program:",
+            "evidence:",
+            "extra"
+          ],
+          "nonempty_lines": 4,
+          "tokens": 60,
+          "reward_reason": "invalid_output_format"
+        }
+      ],
+      "leading_extra": [
+        {
+          "output_sha256": "c0447479871ffb8d37fafc304de968a4ddc08f96a15adc4e7e3328b7449d27d7",
+          "line_structure": [
+            "extra",
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 38,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "6d6fbbba3679a67c824792685cc9882cd1aadc14e05c969ef3874da87f37fd57",
+          "line_structure": [
+            "extra",
+            "answer:",
+            "program:",
+            "evidence:",
+            "end:"
+          ],
+          "nonempty_lines": 5,
+          "tokens": 66,
+          "reward_reason": "invalid_output_format"
+        },
+        {
+          "output_sha256": "685ed46e1601543ae3f15e8e13014585ef641182237b81f2e0fc504fbed93c4d",
+          "line_structure": [
+            "extra",
+            "answer:",
+            "program:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:",
+            "evidence:"
+          ],
+          "nonempty_lines": 38,
+          "tokens": 256,
+          "reward_reason": "invalid_output_format"
+        }
+      ]
+    },
+    "finish_reasons": {
+      "length": 133,
+      "stop": 142
+    },
+    "format_disagreements": 0,
+    "parser_reward_flow": [
+      {
+        "category": "leading_extra",
+        "format_valid": false,
+        "reason": "invalid_output_format",
+        "count": 4
+      },
+      {
+        "category": "terminator_missing",
+        "format_valid": false,
+        "reason": "invalid_output_format",
+        "count": 108
+      },
+      {
+        "category": "trailing_extra",
+        "format_valid": false,
+        "reason": "invalid_output_format",
+        "count": 163
+      }
+    ]
+  },
+  "raw_response_token_ids": "not_recorded",
+  "rollout_stop_reason": "not_recorded",
+  "separately_captured_reward_input": "not_recorded",
+  "historical_reward_source_hash": "UNKNOWN",
+  "current_parser_sha256": "7a30bf240a2e89c87c63b24a45ef0ca918cfa826f6ba35e12ea05cc0b9a9612c",
+  "training_stop": "End: FINQA_END",
+  "training_include_stop": true,
+  "training": {
+    "grpo": {
+      "1": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 39,
+          "program_missing": 1
+        },
+        "multiple_labels": {
+          "extra_lines": 18,
+          "too_few_lines": 1,
+          "field_order_or_missing": 22,
+          "leading_extra": 39,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 1,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 1,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "6073fff659b314c1e575cd4fbb98d790d3f348e075690aba36ea79d25cddf83c",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 52,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "f6cc7188c89d4b0485fb9a0d72f3aceb8604ad5307d04bb9fc5bcec97b97969b",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 51,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "3f2472146329302800c6e54ead51cfc7cf781bf90e45810d9432753540d639a0",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 66,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "program_missing": [
+            {
+              "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "line_structure": [],
+              "nonempty_lines": 0,
+              "tokens": 1,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 39
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 1
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "2": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 20,
+          "too_few_lines": 0,
+          "field_order_or_missing": 20,
+          "leading_extra": 40,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "fa0322fd92feaf3a1d5037015598d0b4d8ba4fd245aaa0d450224ec47928817a",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 43,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "5f1ffc8c476369f3790c2f44984f3aac55ff11b0e504c7f9d83fed7763b6c5fc",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 40,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "ede0f8b4d034daa01f67597ca42da5e83dfd8d7177998ce6ac6d4b9438ceac52",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 49,
+              "reward_reason": "invalid_output_format"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 40
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "4": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 13,
+          "too_few_lines": 0,
+          "field_order_or_missing": 27,
+          "leading_extra": 40,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "29e27411ee5e783491cf52016331523a1f350720d6aa51cb00ca350d9ad35b58",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 44,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "ad96f3071e5dbf7f7e775cd0c4285d66ae2d3a1439e39826aeafa70d3e990d9f",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 40,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "59a614ac14f2aa941ba8e1e2ae466bbf2ad6d90dd9680654354bdaf99671855d",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 36,
+              "reward_reason": "invalid_output_format"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 40
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "5": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 37,
+          "valid": 3
+        },
+        "multiple_labels": {
+          "extra_lines": 15,
+          "too_few_lines": 0,
+          "field_order_or_missing": 23,
+          "leading_extra": 37,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 1,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 1,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "7844c68e90f30ccc39d54e34feef4db1075479d1569c5bdedbfdfdf74f5f5f10",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 35,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "c779ed387a39a4462d5c9d787d63050547283e2b8b4dacbf5593756fc1705ca2",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 32,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "baa9fc8ad40fb545f46f3700b320a5fcb4afcad96a6af9a6ae9c0b923dcbf2ec",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 47,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "valid": [
+            {
+              "output_sha256": "30640e1b609f400ce35af9e122a4826b1f8162605da32c4f77a47c063d886c7a",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 90,
+              "reward_reason": "correct_program_inconsistent_answer"
+            },
+            {
+              "output_sha256": "f69737626d5c49aee72f326c17502b999bbb55b80b874bd82075bd762bf17876",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 95,
+              "reward_reason": "invalid_program"
+            },
+            {
+              "output_sha256": "2c8a27a0c1c7ed2c8bc572558012e79ae4e2cd041298b65aa6de68cf1ce0df8e",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 79,
+              "reward_reason": "wrong_execution_result"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 37
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 1
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "invalid_program",
+            "count": 1
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 1
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "8": {
+        "rows": 40,
+        "primary": {
+          "valid": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 0,
+          "too_few_lines": 0,
+          "field_order_or_missing": 0,
+          "leading_extra": 0,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "valid": [
+            {
+              "output_sha256": "2278881b3f1b8e46f6a82af133200eb02c689c946cb48210a3a6d00a1e82cc49",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 38,
+              "reward_reason": "correct"
+            },
+            {
+              "output_sha256": "50e8fd2aab23638a12bb10544f9d619250adeb8f3039710f311ac2d349d7faf2",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 32,
+              "reward_reason": "correct"
+            },
+            {
+              "output_sha256": "6d32923ef70d4c4e577cbbff2093d3606355e51881f80f84774007bc4c728309",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 43,
+              "reward_reason": "correct"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct",
+            "count": 23
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 15
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 2
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "16": {
+        "rows": 40,
+        "primary": {
+          "valid": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 0,
+          "too_few_lines": 0,
+          "field_order_or_missing": 0,
+          "leading_extra": 0,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "valid": [
+            {
+              "output_sha256": "9bef373618dab5814e50c7dc04aeeacf7fe1d413bb2e089fd62f610dd362ef96",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 57,
+              "reward_reason": "correct_program_inconsistent_answer"
+            },
+            {
+              "output_sha256": "fcfb9cc1f877991ad8dda15556923e51eca76891b0c2e92607799a2bcb895ae2",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 45,
+              "reward_reason": "correct"
+            },
+            {
+              "output_sha256": "ceb68d40a6becbff1c406d6540fca7b7afb9992744f08381692afcd06b739288",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 45,
+              "reward_reason": "correct_program_inconsistent_answer"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct",
+            "count": 15
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 15
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "invalid_program",
+            "count": 2
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 8
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "32": {
+        "rows": 40,
+        "primary": {
+          "valid": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 0,
+          "too_few_lines": 0,
+          "field_order_or_missing": 0,
+          "leading_extra": 0,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "valid": [
+            {
+              "output_sha256": "d913be64f59680b1d2db2982b1615eb5b547a148ded18cb66f3bfbbe7e2c381e",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 37,
+              "reward_reason": "correct"
+            },
+            {
+              "output_sha256": "1335282ff0fa8ca8d1d732cb2f22b45c65a4430413ff9670de52a287adc2ebd6",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 35,
+              "reward_reason": "wrong_execution_result"
+            },
+            {
+              "output_sha256": "9215bd8a9c2f3549bdb9bfddda3e4c3462127ac57e68a4d1c54a3bc07ba96d4b",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 151,
+              "reward_reason": "wrong_execution_result"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct",
+            "count": 17
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 6
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 17
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "64": {
+        "rows": 40,
+        "primary": {
+          "valid": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 0,
+          "too_few_lines": 0,
+          "field_order_or_missing": 0,
+          "leading_extra": 0,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "valid": [
+            {
+              "output_sha256": "9bfc52f09153ce1e1f2e33baeb3f57b06d40e5ddf45842e740426ec5f66f1363",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 44,
+              "reward_reason": "wrong_execution_result"
+            },
+            {
+              "output_sha256": "e70bdeb46ec9e7efc9e6eb5e3a57e69a20fb2bad51681b95a5265de8919b820c",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 54,
+              "reward_reason": "wrong_execution_result"
+            },
+            {
+              "output_sha256": "179a073a1d1b98c7589ec62dbf4eb15eade5cadb7463f859ab804f0ff45b371f",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 50,
+              "reward_reason": "correct"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct",
+            "count": 24
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 3
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 13
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "128": {
+        "rows": 40,
+        "primary": {
+          "valid": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 0,
+          "too_few_lines": 0,
+          "field_order_or_missing": 0,
+          "leading_extra": 0,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "valid": [
+            {
+              "output_sha256": "563e8a1786b7e5512441260f83501e0467fcdab7e9a1836f21fc9bf976b4de36",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 33,
+              "reward_reason": "correct"
+            },
+            {
+              "output_sha256": "d0c8a102327147e98b64c85ea518f79a26530da7a2cef3271215d5ee1ace9fe8",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 55,
+              "reward_reason": "correct_program_inconsistent_answer"
+            },
+            {
+              "output_sha256": "e9d87f1b48b91606a747877f951077f19962f01f49bf4766acded5f40b519d75",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 49,
+              "reward_reason": "correct_program_inconsistent_answer"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct",
+            "count": 24
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 10
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 6
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "156": {
+        "rows": 40,
+        "primary": {
+          "valid": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 0,
+          "too_few_lines": 0,
+          "field_order_or_missing": 0,
+          "leading_extra": 0,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "valid": [
+            {
+              "output_sha256": "e5e5023e0c7c83d1289c99a235f697983efba140b41638dffe55be4562c3e185",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 47,
+              "reward_reason": "wrong_execution_result"
+            },
+            {
+              "output_sha256": "b8c9e695f3313111345ef1155087b74f994b5b44f8a615b14cf75c399dc97dc9",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 30,
+              "reward_reason": "correct"
+            },
+            {
+              "output_sha256": "f082b63167ebb8cafc8fa0bce3ff310f460b150c6ef4f7bb8db062ea2c7eb06f",
+              "line_structure": [
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 46,
+              "reward_reason": "correct_program_inconsistent_answer"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct",
+            "count": 14
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "correct_program_inconsistent_answer",
+            "count": 10
+          },
+          {
+            "category": "valid",
+            "format_valid": true,
+            "reason": "wrong_execution_result",
+            "count": 16
+          }
+        ],
+        "semantic_disagreements": 0
+      }
+    },
+    "ngrpo": {
+      "1": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 26,
+          "too_few_lines": 0,
+          "field_order_or_missing": 14,
+          "leading_extra": 40,
+          "trailing_extra": 0,
+          "think_markup": 0,
+          "terminator_missing": 0,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 0,
+          "at_token_cap": 0,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "492404fb33bea52cb67ccc794d90e859d08b12eb2276269ab5f70c3c9478feec",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 39,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "6fb78d6505ada41a5790ba00fab502b62e17ee0e2f07ea97ca3e18ff1ba5fc36",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 47,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "04fe74d6120c888e56feba1f1d42f03d296d96314ffc9e499e316a0cccd38743",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 60,
+              "reward_reason": "invalid_output_format"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 40
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "2": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 37,
+          "program_missing": 3
+        },
+        "multiple_labels": {
+          "extra_lines": 34,
+          "too_few_lines": 2,
+          "field_order_or_missing": 10,
+          "leading_extra": 38,
+          "trailing_extra": 1,
+          "think_markup": 1,
+          "terminator_missing": 3,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 3,
+          "at_token_cap": 1,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "9ea82bd1bf779833d5be25f612810e7649c16a5c6e21a7052b0edef9db5bea20",
+              "line_structure": [
+                "extra",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 36,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "248ca2456d27b5b7aa790076a51a0cdf66ad4573ab474bc124674e8882f307d1",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 59,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "1e30aa5487faf4cbad5b255e8b79345f9551ba46479f64edd1f4b1f5ca6d9d48",
+              "line_structure": [
+                "extra",
+                "evidence:",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 91,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "program_missing": [
+            {
+              "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "line_structure": [],
+              "nonempty_lines": 0,
+              "tokens": 1,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "line_structure": [],
+              "nonempty_lines": 0,
+              "tokens": 1,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "983178038c95ce7a41e37642fa6fcb3704e9ff5b0ea91cee34de376a82b0bbe3",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 37
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 3
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "4": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 26,
+          "program_missing": 14
+        },
+        "multiple_labels": {
+          "extra_lines": 40,
+          "too_few_lines": 0,
+          "field_order_or_missing": 16,
+          "leading_extra": 40,
+          "trailing_extra": 14,
+          "think_markup": 0,
+          "terminator_missing": 14,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 14,
+          "at_token_cap": 14,
+          "control_or_replacement": 1,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "ecaa0256efa06accebd49c86189cf5fd354cae53643b8e43834960f388af50df",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 7,
+              "tokens": 50,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "2e32cd106720c72b78bddf2446c7e25668269a3802a8415bf3779580fde05df0",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 41,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "11592f6eed3c89d61d78fb9aa1843bd815dbe2f61e809e06883d05cc321e7a52",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 62,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "program_missing": [
+            {
+              "output_sha256": "6eccf166161b3188b2fd98836459e9ceb56924da95e3a3783cf0ea66a51a3f4f",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "391cd42ecfa14b28529d22c38379969aa38fef1deebd7578419fd635010e215c",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 26
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 14
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "5": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 19,
+          "program_missing": 21
+        },
+        "multiple_labels": {
+          "extra_lines": 40,
+          "too_few_lines": 0,
+          "field_order_or_missing": 21,
+          "leading_extra": 40,
+          "trailing_extra": 21,
+          "think_markup": 0,
+          "terminator_missing": 21,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 21,
+          "at_token_cap": 21,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "0f24e0c9511cb79120c17817e1ea379b106eb17901dbdaca82d2841983838a79",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 36,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "d1150d386749aaa6ac3f64356ff0b74e8959c6c88b5bfc7a54453cec9f6e5835",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 38,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "3eb87e26653e31df97078b1650918916f82b78e7265d4ab5abb68a698d3602c2",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 9,
+              "tokens": 43,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "program_missing": [
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 19
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 21
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "8": {
+        "rows": 40,
+        "primary": {
+          "program_missing": 37,
+          "leading_extra": 3
+        },
+        "multiple_labels": {
+          "extra_lines": 40,
+          "too_few_lines": 0,
+          "field_order_or_missing": 37,
+          "leading_extra": 40,
+          "trailing_extra": 37,
+          "think_markup": 0,
+          "terminator_missing": 37,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 37,
+          "at_token_cap": 37,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "program_missing": [
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "86083bfd8632813896253017f578ebfd199d1a71eea6ab52fd9ea20c8cb5b6ba",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ],
+          "leading_extra": [
+            {
+              "output_sha256": "32d7598a62ce891ad5f37d77524d3746606a6d709eac81144bc5e579b35c565d",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 46,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "cce88c2d52f0c0cfe813a50b3aaa17a6fec55e08ed424d3073ab85a133891b4f",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 34,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "b2da4dcf62e21eca98b2f05cf5824e26047c0a12dcc44d1d43d0297022452a9e",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 33,
+              "reward_reason": "invalid_output_format"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 3
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 37
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "16": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 32,
+          "program_missing": 8
+        },
+        "multiple_labels": {
+          "extra_lines": 40,
+          "too_few_lines": 0,
+          "field_order_or_missing": 8,
+          "leading_extra": 40,
+          "trailing_extra": 8,
+          "think_markup": 4,
+          "terminator_missing": 8,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 8,
+          "at_token_cap": 7,
+          "control_or_replacement": 1,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "5becaf2aa8a80c6676aea7910fd40f0dce5728a368e9c3a7f9de9f1cae0d1526",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 9,
+              "tokens": 53,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "c8b385561f0cd28211696ac27acc9c8a5cfb5be2ca66556a89a1ec1a5f5113a7",
+              "line_structure": [
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 45,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "7f5080a4b5a7da3ab88916386f9636044832229aaf34b030595fc24f83039222",
+              "line_structure": [
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 6,
+              "tokens": 45,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "program_missing": [
+            {
+              "output_sha256": "7b1be9a8ff12e12ce8e3432e1b62d9329e736f308d8f2fa1a2bf2f51c2d30d8b",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "2124f91afd5dfb122c684b1d374faff2d808cc82ed94abdedf88e98c5ded84fd",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 87,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "4e2320cc40c61a2dfafe22bdcf44a478d6c8b21ee3dc1a8c60067afddcc2b473",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 128,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 32
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 8
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "32": {
+        "rows": 40,
+        "primary": {
+          "leading_extra": 26,
+          "program_missing": 14
+        },
+        "multiple_labels": {
+          "extra_lines": 38,
+          "too_few_lines": 1,
+          "field_order_or_missing": 19,
+          "leading_extra": 40,
+          "trailing_extra": 14,
+          "think_markup": 1,
+          "terminator_missing": 15,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 14,
+          "at_token_cap": 15,
+          "control_or_replacement": 0,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "leading_extra": [
+            {
+              "output_sha256": "73bfef3be69e4bc26465e8a92cede5af0e67d43c04d55ce1d3a111719b4968a7",
+              "line_structure": [
+                "extra",
+                "evidence:",
+                "program:",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 26,
+              "tokens": 132,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "b1e19e41e121cf745a6de8f9937f30c364ce0631c8658e376304811888f1212f",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "evidence:",
+                "program:",
+                "answer:",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 33,
+              "tokens": 256,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "71e220c21cec7a103b488965615a29adb040ce6fef26301d0e73aa0200650f12",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "answer:",
+                "program:",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 7,
+              "tokens": 97,
+              "reward_reason": "invalid_output_format"
+            }
+          ],
+          "program_missing": [
+            {
+              "output_sha256": "ccc32957cac7f364265cdaf32d6e96b96b5a3dd7be5a0ab1422f317686d8a83d",
+              "line_structure": [
+                "extra",
+                "extra",
+                "evidence:",
+                "end:"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 36,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "58859fe269df453f394ff377e9cc51e651e9b77d78e513f1ca076ae7377c2694",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 55,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "d5d57de5de9515cdeca8037827ccda3349a39fb0a7e6fd418c7a347b80ab2b74",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 42,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 26
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 14
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "64": {
+        "rows": 40,
+        "primary": {
+          "program_missing": 38,
+          "leading_extra": 2
+        },
+        "multiple_labels": {
+          "extra_lines": 39,
+          "too_few_lines": 0,
+          "field_order_or_missing": 40,
+          "leading_extra": 40,
+          "trailing_extra": 40,
+          "think_markup": 1,
+          "terminator_missing": 40,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 38,
+          "at_token_cap": 33,
+          "control_or_replacement": 18,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "program_missing": [
+            {
+              "output_sha256": "770de3c27af3bad33eb5d5449ece6b28acc0c38c348a42f54d906c5e3b49e15b",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 18,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "22f949cb141e643575440b8b72c808c892e2c251fca7ab2872690e2ac1a4372f",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 89,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "ff60278a646f7eff03062a86aa628975b617c7dc26acb3582067ee6b780bc4e9",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 71,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ],
+          "leading_extra": [
+            {
+              "output_sha256": "aeb7d7a9cb34aaa18edf1ba0209456462032146bea76f0c97ea3e45faef14f90",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "program:",
+                "evidence:",
+                "extra"
+              ],
+              "nonempty_lines": 63,
+              "tokens": 256,
+              "reward_reason": "invalid_output_format"
+            },
+            {
+              "output_sha256": "08860c3603e34697af151f1e5d40b91ad7c8438b93e894f3177a2b59b1dfec1e",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 17,
+              "tokens": 256,
+              "reward_reason": "invalid_output_format"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "leading_extra",
+            "format_valid": false,
+            "reason": "invalid_output_format",
+            "count": 2
+          },
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 38
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "128": {
+        "rows": 40,
+        "primary": {
+          "program_missing": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 23,
+          "too_few_lines": 11,
+          "field_order_or_missing": 40,
+          "leading_extra": 40,
+          "trailing_extra": 40,
+          "think_markup": 0,
+          "terminator_missing": 40,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 40,
+          "at_token_cap": 39,
+          "control_or_replacement": 39,
+          "visible_special_token": 2
+        },
+        "examples": {
+          "program_missing": [
+            {
+              "output_sha256": "37af9d98a93c4883425d76628fb511982eeb0fca50898f5132b4011c924e1fc3",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 5,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "d00b55533c30a436efa00eb19a61d252424b7b8391d835e608141b307ddfd816",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 15,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "3bb75106703cc02cc796e6a763b83331aa4d293d1c9d9beec00225b35e518485",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 4,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 40
+          }
+        ],
+        "semantic_disagreements": 0
+      },
+      "156": {
+        "rows": 40,
+        "primary": {
+          "program_missing": 40
+        },
+        "multiple_labels": {
+          "extra_lines": 26,
+          "too_few_lines": 7,
+          "field_order_or_missing": 40,
+          "leading_extra": 40,
+          "trailing_extra": 40,
+          "think_markup": 0,
+          "terminator_missing": 40,
+          "terminator_repeated": 0,
+          "terminator_not_own_line": 0,
+          "program_missing": 40,
+          "at_token_cap": 40,
+          "control_or_replacement": 37,
+          "visible_special_token": 0
+        },
+        "examples": {
+          "program_missing": [
+            {
+              "output_sha256": "be10dc39b45545c698e8c5f960a9305dc09ca89207c4875046ee8c30737275de",
+              "line_structure": [
+                "extra"
+              ],
+              "nonempty_lines": 1,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "a240c52f1dd0cbfa4720c82e7f6c9c0f839e327abbdd6751e400c1c07e5eb25e",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 8,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            },
+            {
+              "output_sha256": "86f8fae6b5b364f5de35ad5bceae044eaf15d51a033fc828761a3c17753e8818",
+              "line_structure": [
+                "extra",
+                "extra",
+                "extra"
+              ],
+              "nonempty_lines": 3,
+              "tokens": 256,
+              "reward_reason": "missing_program"
+            }
+          ]
+        },
+        "finish_reasons": {
+          "not_recorded": 40
+        },
+        "format_disagreements": 0,
+        "parser_reward_flow": [
+          {
+            "category": "program_missing",
+            "format_valid": false,
+            "reason": "missing_program",
+            "count": 40
+          }
+        ],
+        "semantic_disagreements": 0
+      }
+    }
+  }
+}

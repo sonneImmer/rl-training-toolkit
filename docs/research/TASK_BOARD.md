@@ -9,16 +9,18 @@
 | 项目 | 当前状态 |
 |---|---|
 | **项目** | `FINQA-FULL-V1`，官方完整 FinQA train + 新 SFT + GRPO/NGRPO 对照 |
-| **当前唯一新任务** | **`NGRPO-MECH-02` / `SPECIFIED`**；上阶段 `NGRPO-FAILURE-01` 的 Step156 复评、逐步指标与配置核对均已完成，Seed42 正式算法配对仍为 `INCONCLUSIVE`。 |
+| **当前任务** | **`NGRPO-MECH-02` / `INCONCLUSIVE_WITH_EVIDENCE`**。格式审计与首次 Actor 更新分析已完成，Seed42 正式算法配对仍为 `INCONCLUSIVE`。 |
 | 已经完成 | clean Train 6,250；SFT 391 Step，Dev **403/883**；GRPO Seed42 **625/625 Step**、末步 **401/883**；NGRPO Seed42 超时；**Step156 已成功复评 exit0：严格正确 115/883、严格格式 251/883、程序执行正确 626/883**；逐步指标与配置对照已提交（`1540ac3`）。 |
-| **新任务目标** | **[NGRPO-MECH-02](NGRPO_MECH_02.md)**：A 服务器原始输出/严格解析差异；B 最初 1–8 Step Actor 更新与下一批生成的证据链；C 必要时 SFT 原采样方式对照（只推理，≤64 Prompt×4）；D 机制归因报告。按 A→B→（条件 C）→D 自动执行，不重复前一轮复评/日志汇总。 |
+| **执行结果** | 两条运行首批均为 0/40 格式有效。GRPO 第 7 步恢复为 40/40 格式有效，NGRPO 同一步 38/40 达到长度上限。NGRPO 第 156 步 Dev 的 275 条语义正确但格式失败的输出中，274 条缺终止符。 |
 | **资源边界** | **只读分析为主，禁止新 SFT/RL/HPO/Seed43/44、禁止延长已耗尽 20h 预算**；如已有证据不足，允许既有合法空闲 NPU 上最多 **256 条 SFT-V1 推理样本，无参数更新**。旧 NGRPO 配对仍 `INCONCLUSIVE`。 |
 | 允许启动 NPU | **有限授权**：仅已分配且空闲的服务器，最多 8 NPU / 1 并发训练；SFT 1 次 clean train 遍历 + GRPO/NGRPO seeds42/43/44 各最多 1 次 clean train 遍历；各 Run 先冻结实际步数/生成量/资源预算并通过 Smoke，超范围硬停止；**不需要每个 Gate 重新询问用户** |
 | 仍禁止 | 外部付费、抢占他人任务、修改共享权限、派生 Docker 镜像、HPO、额外算法/任务、无限 Epoch、删除旧 Run / 原始官方数据 / Test 泄漏 |
-| 当前状态口径 | NGRPO 的**严格格式失效已由现有 Dev 与训练日志确认**，但具体文本失效类型、首次更新和原因尚待验证；GRPO/NGRPO 全局优劣仍不能判断。不得将观察到的负 Advantage 当作已证实因果。 |
+| 当前状态口径 | 首批 NGRPO 的 40 条负 Advantage 可复算。缺第 2 步生成所用权重的独立证据，首次更新与退化的因果关系仍未确认。新增生成和训练均为零。 |
 | 证据路径 | [已完成的故障报告](../../artifacts/finqa-full-v1/ngrpo_failure_01_summary.md) · [逐步指标](../../artifacts/finqa-full-v1/ngrpo_failure_01_metrics.json) · [配置对照](../../artifacts/finqa-full-v1/ngrpo_failure_01_config_diff.json) · **[新任务执行页](NGRPO_MECH_02.md)**。旧 DATA-01 的 `BLOCKED` 是历史快照。 |
 
 ## 自动连续执行队列（仅限本批 FinQA）
+
+2026-12-17 执行交接：[机制报告](../../artifacts/finqa-full-v1/ngrpo_mech_02_report.md) · [格式审计](../../artifacts/finqa-full-v1/ngrpo_mech_02_format_audit.json) · [首步更新证据](../../artifacts/finqa-full-v1/ngrpo_mech_02_first_updates.json) · [采样决策](../../artifacts/finqa-full-v1/ngrpo_mech_02_sft_sampling.json)。复算退出 0，12 项 Reward 测试通过。固定首批 rollout 的单步对照已列为待决研究设计，尚未执行。
 
 | 当前完成 → 下一阶段 | 验收与行为 |
 |---|---|
