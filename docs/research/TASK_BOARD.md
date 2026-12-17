@@ -9,13 +9,13 @@
 | 项目 | 当前状态 |
 |---|---|
 | **项目** | `FINQA-FULL-V1`，官方完整 FinQA train + 新 SFT + GRPO/NGRPO 对照 |
-| **阶段** | **`NGRPO-FAILURE-01` / `DIAGNOSE`（Seed42 子阶段）**；GRPO 完成、NGRPO 超时，尚未得到可信配对结果 |
+| **阶段** | **`NGRPO-FAILURE-01` / `MECHANISM_REPORT_COMPLETE`**，Seed 42 配对结论为 `INCONCLUSIVE`。 |
 | 已经完成 | Sol 报告：clean Train 6,250；SFT 391 Step，Dev **403/883**；经验难度标定 1,024×16；GRPO/NGRPO 双 Smoke；GRPO Seed42 **625/625 Step**，四次 Dev **398/400/396/401**；NGRPO 最后 Actor Step172，20h 超时 exit124；Step156 Checkpoint 已落盘但独立 Dev 评测 exit1（挂载路径） |
-| **下一步由 Sol 自主执行** | **[NGRPO-FAILURE-01 专项执行页](NGRPO_FAILURE_01.md)**：修复已存在 Step156 Checkpoint 的 Dev883 评测路径，按 Step 追溯 6,920 条 Rollout、比较 GRPO/NGRPO 真实配置与早期生成，区分评测故障/实现不一致/训练退化；仅原有预算允许时恢复同一 Run，否则提交部分机制报告与失败证据。**禁止另起 625-Step 或直接 Seed43/44。** |
-| **本阶段结束后** | `EVAL_FIXED/CONFIG_MISMATCH/TRAINING_DEGENERATION/ROOT_CAUSE_UNKNOWN` 具体分流，见 [NGRPO-FAILURE-01 §5](NGRPO_FAILURE_01.md)；有证据且预算允许才恢复原 Seed42，达到可信配对后才 Seed43/44；否则**自动做已有数据的 MECH 分析**，不反复询问、不无限续训。 |
+| **本阶段结果** | 第 156 步检查点已修复挂载并完成独立 Dev 评测，退出 0，严格正确 **115/883（13.02%）**。GRPO 同步数为 **398/883**，SFT 为 **403/883**。 |
+| **后续决策** | NGRPO 原 20 小时预算已耗尽。Seed 43/44 尚未启动。 |
 | 允许启动 NPU | **有限授权**：仅已分配且空闲的服务器，最多 8 NPU / 1 并发训练；SFT 1 次 clean train 遍历 + GRPO/NGRPO seeds42/43/44 各最多 1 次 clean train 遍历；各 Run 先冻结实际步数/生成量/资源预算并通过 Smoke，超范围硬停止；**不需要每个 Gate 重新询问用户** |
 | 仍禁止 | 外部付费、抢占他人任务、修改共享权限、派生 Docker 镜像、HPO、额外算法/任务、无限 Epoch、删除旧 Run / 原始官方数据 / Test 泄漏 |
-| 当前状态口径 | **NGRPO 超时并非仅“需要更多审计”**：是有 `exit124`、晚期长度顶满和无效 Rollout 的真实异常；只有诊断才能判断工程问题还是训练行为退化，现阶段不能宣称 NGRPO 比 GRPO 差。无需重新开始数据审计/SFT。 |
+| 当前状态口径 | NGRPO 输出格式持续退化，训练退出 124。现有证据不足以确认根因或判定算法总体优劣。 |
 | 证据路径 | [最新 Seed42 日志摘要](../../artifacts/finqa-full-v1/seed42_progress_20261217.md) · [原始数据审计（旧时点）](../../artifacts/finqa-full-v1/data_audit.json) · [可执行诊断](NGRPO_FAILURE_01.md)；旧 `data_audit.json` 中的 `BLOCKED/training_started=false` 是 12/14 快照，**不能解释成当前训练状态**。 |
 
 ## 自动连续执行队列（仅限本批 FinQA）
@@ -64,3 +64,7 @@ Next phase to continue automatically:
 - 旧实验已停止，新训练未启动。下一步继续完成 `FINQA-FULL-DATA-01` 的只读验收。
 - [数据审计摘要](../../artifacts/finqa-full-v1/data_audit.json) · [验证报告与退出码](../../artifacts/finqa-full-v1/validation_report.md) · [黄金程序验证摘要](../../artifacts/finqa-full-v1/source_validation.json)
 
+### 2026-12-17 Seed 42 异常诊断交接
+
+- 已核对逐步 Rollout、配置和权重指纹，并以原检查点和相同 Dev 883 协议完成复评。
+- [诊断报告](../../artifacts/finqa-full-v1/ngrpo_failure_01_summary.md) · [逐步指标](../../artifacts/finqa-full-v1/ngrpo_failure_01_metrics.json) · [配置对照](../../artifacts/finqa-full-v1/ngrpo_failure_01_config_diff.json)
