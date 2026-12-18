@@ -19,3 +19,11 @@
 | Checkpoint | 已发现、原址可访问，分片重算待验证 |
 | 实时工作台 | 阶段 B/C 待实施 |
 | 全程回放与浏览器 | 阶段 F 待实施 |
+
+## 阶段 B · 2026-12-18
+
+新增只读 source-index，服务器盘点映射 65 个独立运行根，训练日志、外置评测、SFT 无 Rollout 和容器退出码分别关联。评测通过服务器记录的 checkpoint-path 关联，保留每次 attempt。
+
+新增完整行 JSONL 增量游标，覆盖追加、半行、重写、删除后的重建、重复刷新与重启。可选分片 EvidenceWriter 独立验证 generated / selected / updated 证据，按 run / rank / step / attempt / uid / rollout_id 去重关联，未部署到历史训练环境。
+
+动态字段按来源、路径、粒度和版本编目，支持布尔比率、数值均值、低基数类别计数、覆盖与类型冲突。自定义配置保存在独立 state-dir，使用版本冲突检测。新增阶段化写入和读取测试，定向测试共 10 passed。对应测试为 `tests/test_workbench.py` 和 `tests/test_experiment_bundle.py`。实时 HTTP 和浏览器在 C/F 验证。
