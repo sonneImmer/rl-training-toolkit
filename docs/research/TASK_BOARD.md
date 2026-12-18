@@ -1,10 +1,18 @@
-# FINQA-FULL-V1 — Sol 自动执行任务看板
+# Sol 任务板 · 2026-12-18
+
+## CURRENT PHASE
+
+**V2-A · SPECIFIED / NOT_RUN**。本批按 [V2 手册](../v2/SOL_RUNBOOK.md) 执行。第一步只读盘点和恢复验证 [历史实验](../../artifacts/finqa-full-v1/history_index_v1.json)，再接入现有实时工作台。首轮 A → B → C，之后 D → E → F → G。每阶段更新本区并保留历史记录。当前未核验服务器原件，未开始 V2 开发。旧实验状态 INCONCLUSIVE_WITH_EVIDENCE，无新训练任务。
+
+## 历史研究记录 · 以下旧指令仅供追溯，不触发执行
+
+## FINQA-FULL-V1 — Sol 自动执行任务看板
 
 > 更新：**2026-12-17**；最新服务器诊断提交 `1540ac3` 已完成旧 NGRPO-FAILURE-01。**唯一执行方式见 [FINQA_FULL_V1_RUNBOOK](FINQA_FULL_V1_RUNBOOK.md)；[AGENTS.md](../../AGENTS.md) 允许在限定实验范围内连续推进，不再每个阶段单独等聊天授权。** 研究目标：[总控](../RESEARCH_MASTER_PLAN.md)，历史旧实验：[HISTORY](HISTORY.md)。
 >
 > **证据口径**：Sol 已报告 SFT 与 GRPO Seed42 完成、NGRPO Seed42 超时且已有 Step156 复评与逐步指标；GitHub 存的是脱敏汇总/Hash，原始数据和权重留在服务器，不将摘要等同外部独立复验。
 
-## CURRENT PHASE（Sol 当前应执行）
+### 2026-12-17 实验状态
 
 | 项目 | 当前状态 |
 |---|---|
@@ -18,7 +26,7 @@
 | 当前状态口径 | 首批 NGRPO 的 40 条负 Advantage 可复算。缺第 2 步生成所用权重的独立证据，首次更新与退化的因果关系仍未确认。新增生成和训练均为零。 |
 | 证据路径 | [已完成的故障报告](../../artifacts/finqa-full-v1/ngrpo_failure_01_summary.md) · [逐步指标](../../artifacts/finqa-full-v1/ngrpo_failure_01_metrics.json) · [配置对照](../../artifacts/finqa-full-v1/ngrpo_failure_01_config_diff.json) · **[新任务执行页](NGRPO_MECH_02.md)**。旧 DATA-01 的 `BLOCKED` 是历史快照。 |
 
-## 自动连续执行队列（仅限本批 FinQA）
+### 历史队列（冻结）
 
 2026-12-17 执行交接：[机制报告](../../artifacts/finqa-full-v1/ngrpo_mech_02_report.md) · [格式审计](../../artifacts/finqa-full-v1/ngrpo_mech_02_format_audit.json) · [首步更新证据](../../artifacts/finqa-full-v1/ngrpo_mech_02_first_updates.json) · [采样决策](../../artifacts/finqa-full-v1/ngrpo_mech_02_sft_sampling.json)。复算退出 0，12 项 Reward 测试通过。固定首批 rollout 的单步对照已列为待决研究设计，尚未执行。
 

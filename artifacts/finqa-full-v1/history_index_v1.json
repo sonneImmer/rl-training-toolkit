@@ -1,0 +1,109 @@
+{
+  "schema": "finqa-history-index-v1",
+  "source_commit": "9474257108ade1ff21632f67d40d6b502dfdac93",
+  "scope": "Git evidence only. Server files not verified. Counts are historical expectations, not runtime checks.",
+  "runs": [
+    {
+      "id": "finqa-full-v1-sft-full.xsD6D6wq",
+      "type": "sft",
+      "steps": 391,
+      "dev": [
+        403,
+        883
+      ]
+    },
+    {
+      "id": "finqa-full-v1-grpo-full-42.lutiSuhj",
+      "type": "grpo",
+      "steps": 625,
+      "dev_by_step": {
+        "156": 398,
+        "312": 400,
+        "468": 396,
+        "625": 401
+      },
+      "denominator": 883
+    },
+    {
+      "id": "finqa-full-v1-ngrpo-full-42.P7kUbPR1",
+      "type": "ngrpo",
+      "last_actor_log": 172,
+      "last_rollout": 173,
+      "rollout_records": 6920,
+      "exit_code": 124,
+      "evaluation_attempts": [
+        {
+          "step": 156,
+          "id": "finqa-full-v1-rl-timeout-dev.jzxm1lXz",
+          "exit_code": 1
+        },
+        {
+          "step": 156,
+          "id": "finqa-full-v1-rl-timeout-dev.p18K0B9Y",
+          "exit_code": 0,
+          "dev": [
+            115,
+            883
+          ]
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/finqa-full-v1/data_audit.json",
+      "bytes": 2755,
+      "git_blob_sha": "bc205cab11c45ccd63a376b43026d7fe04224406"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_failure_01_config_diff.json",
+      "bytes": 1981,
+      "git_blob_sha": "d1aa0fc7c19a0270b202dca8c8b86a19890440a3"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_failure_01_metrics.json",
+      "bytes": 433846,
+      "git_blob_sha": "2bd3f4fd547804e2b97cdb76b9ce67ceefe50ce8"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_failure_01_summary.md",
+      "bytes": 4068,
+      "git_blob_sha": "6f1fb1a7733adb5edceb4fb41fb28d1dbba152b6"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_mech_02_first_updates.json",
+      "bytes": 44629,
+      "git_blob_sha": "384f1f06508cb151412f1bf510c3e2fb26a6b700"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_mech_02_format_audit.json",
+      "bytes": 77054,
+      "git_blob_sha": "465de33966a95f8c0bbefc9a4ebd5939cb43bba6"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_mech_02_report.md",
+      "bytes": 4148,
+      "git_blob_sha": "c89cef6fc5107e5fe427f0c048cbd2e88b395667"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/ngrpo_mech_02_sft_sampling.json",
+      "bytes": 628,
+      "git_blob_sha": "ef8e44745eff9a20d56c2aa876fb27799bc79b36"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/seed42_progress_20261217.md",
+      "bytes": 1691,
+      "git_blob_sha": "95dac84a450ce798b55aafd9176e0f4a180b6565"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/source_validation.json",
+      "bytes": 383,
+      "git_blob_sha": "0885c20b5aeb81ca57063002ed5e462c70a7e53a"
+    },
+    {
+      "path": "artifacts/finqa-full-v1/validation_report.md",
+      "bytes": 2434,
+      "git_blob_sha": "532503537f4f09f5c6840de9353e2c97c8355fb7"
+    }
+  ]
+}

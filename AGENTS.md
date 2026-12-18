@@ -1,4 +1,8 @@
-# AGENTS.md — GPT-6.2 Sol 自主实验执行规则
+# Sol 当前工程任务 · 2026-12-18
+
+本次工作台 V2 任务只执行 [开发手册](docs/v2/SOL_RUNBOOK.md)，进度读写 [任务板](docs/research/TASK_BOARD.md) 顶部。先核对并保全历史证据，持续推进可做的工程任务，保留本地未提交改动。以下旧研究流程仅供追溯，不作为本次执行授权。禁止自动启动训练、推理或旧实验队列。原有证据保护、脱敏与资源限制继续适用。
+
+## 历史研究规程 — GPT-6.2 Sol 自主实验执行规则
 
 > **当前有效指令：2026-12-15**。唯一可执行手册：[docs/research/FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。唯一进度/历史证据入口：[docs/research/TASK_BOARD.md](docs/research/TASK_BOARD.md)。研究方法：[EXPERIMENT_PROTOCOL.md](docs/research/EXPERIMENT_PROTOCOL.md)。**执行指令：按当前手册所列有限研究包络，Gate PASS 就自动进入下一阶段，直至 FINQA-FULL-V1 完成或真实 HARD_BLOCK。**
 >

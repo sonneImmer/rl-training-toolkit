@@ -2,7 +2,9 @@
 
 面向 Ascend 910B3 / VERL / Qwen3-8B 的可追溯强化学习训练与诊断研究工具。研究重点是**任务与难度如何影响正确性、Reward、Advantage、实际 Actor 更新、独立模型质量和计算成本**。GRPO/NGRPO 是当前第一组机制对照，不是单纯寻找最高 Dev 分数的 HPO 项目。
 
-> **2026-12-15 当前工作唯一入口：** [FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。机器上的 GPT-6.2 Sol **按这份手册的自主状态机连续推进，通过阶段 Gate 后自动开展下一阶段（含已限定的训练），不逐步向用户请示**；[TASK_BOARD](docs/research/TASK_BOARD.md) 登记唯一当前状态；[EXPERIMENT_PROTOCOL](docs/research/EXPERIMENT_PROTOCOL.md) 规定科学约束；[AGENTS.md](AGENTS.md) 规定 Agent 权限和交接。
+> **2026-12-18 当前工程入口**　[Sol 工作台 V2 开发与保全手册](docs/v2/SOL_RUNBOOK.md) · [当前进度](docs/research/TASK_BOARD.md) · [历史运行索引](artifacts/finqa-full-v1/history_index_v1.json)。本批不启动训练。下方实验执行说明属于历史记录。
+>
+> **2026-12-15 历史研究入口：** [FINQA_FULL_V1_RUNBOOK.md](docs/research/FINQA_FULL_V1_RUNBOOK.md)。机器上的 GPT-6.2 Sol **按这份手册的自主状态机连续推进，通过阶段 Gate 后自动开展下一阶段（含已限定的训练），不逐步向用户请示**；[TASK_BOARD](docs/research/TASK_BOARD.md) 登记唯一当前状态；[EXPERIMENT_PROTOCOL](docs/research/EXPERIMENT_PROTOCOL.md) 规定科学约束；[AGENTS.md](AGENTS.md) 规定 Agent 权限和交接。
 >
 > **本次 GitHub 文档整理≠新训练已经开始。** 使用的完整官方 FinQA 数据来源为 train **6,251** / dev **883** / test **1,147** 条（历史原始划分；过滤/去重后有效数量另记）。原 160 题 Pilot/100-Step/HPO 只能作为[历史探索](docs/research/HISTORY.md)，不作为新正式训练的基础和参数来源。
 
