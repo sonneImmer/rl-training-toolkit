@@ -20,6 +20,10 @@ from .experiment_rules import RuleConfig, evaluate_experiment_rules
 from .experiment_store import ExperimentStore, _atomic_json
 from .live_monitor import read_step_metrics
 from .parsers.log_parser import parse_log
+from .analyzers.group_signal import aggregate_step, diagnose_group_signal
+from .analyzers.rollout_quality import assess_rollout_quality
+from .recommendation_rules import build_mechanism_diagnostics
+from .schemas.data_models import GroupRecord, RolloutRecord
 
 
 def redact(value):
@@ -60,13 +64,53 @@ def normalize(record: dict, step: int, index: int) -> dict:
     return item
 
 
+def group_evidence(records, identity, algorithm):
+    grouped = defaultdict(list)
+    qualities = defaultdict(list)
+    for record in records:
+        uid = record.get("uid")
+        if uid is None and record.get("prompt"):
+            uid = hashlib.sha256(str(record["prompt"]).encode()).hexdigest()[:16]
+            record["group_identity"] = "inferred_prompt"
+        if uid is None:
+            uid = f"unknown-{record['source_index']}"
+        key = (record["step"], record.get("attempt"), record.get("rank"), str(uid))
+        record["group_key"] = json.dumps(key, ensure_ascii=False)
+        grouped[key].append(record)
+    results = defaultdict(list)
+    for key, members in grouped.items():
+        step = key[0]
+        group_key = members[0]["group_key"]
+        quality = []
+        for index, record in enumerate(members):
+            rollout = RolloutRecord(schema_version="1.0.0", experiment_id=identity, step=step, epoch=None, generation_attempt=record.get("attempt"), group_id=group_key, rollout_id=index, prompt=record.get("prompt"), response=record.get("response"), training_reward=record.get("reward"), finish_reason=record.get("finish_reason"))
+            format_valid = record.get("format_valid")
+            checker = (lambda response, valid=format_valid: (valid, "recorded format flag")) if isinstance(format_valid, bool) else None
+            observed = assess_rollout_quality(rollout, format_checker=checker)
+            record["quality"] = observed.status
+            record["effective_signal"] = record["policy_signal_tokens"] > 0 if finite(record.get("policy_signal_tokens")) else None
+            quality.append(observed)
+        group = GroupRecord(schema_version="1.0.0", experiment_id=identity, step=step, epoch=None, generation_attempt=key[1], group_id=group_key, prompt_id=None, prompt=members[0].get("prompt"), source_dataset=None, difficulty=None, ground_truth=None, rollout_count=len(members), rewards=[record.get("reward") for record in members], advantages=[record.get("advantage") for record in members], rollout_ids=list(range(len(members))), group_id_quality=members[0]["group_identity"], group_status="group_unresolved" if members[0]["group_identity"] == "unknown" else "resolved", advantage_estimator=algorithm)
+        diagnosis = diagnose_group_signal(group, quality, correctness_labels=[record.get("acc") if isinstance(record.get("acc"), bool) else None for record in members])
+        for record in members:
+            record["group_category"] = diagnosis.correctness_type
+            record["group_signal"] = diagnosis.signal_type
+        results[step].append(diagnosis)
+        qualities[step].extend(quality)
+    aggregations = [aggregate_step(step, None, results[step], qualities[step]) for step in sorted(results)]
+    all_results = [result for step in sorted(results) for result in results[step]]
+    mechanism = build_mechanism_diagnostics(algorithm, algorithm, all_results, aggregations)
+    return aggregations, mechanism
+
+
 class Workbench:
-    def __init__(self, store: ExperimentStore, source_index: str | Path | None = None):
+    def __init__(self, store: ExperimentStore, source_index: str | Path | None = None, legacy_state_dir: str | Path | None = None):
         self.store = store
         self.root = store.runs_root
         self.state_dir = store.state_dir / "v2"
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.source_index = Path(source_index) if source_index else None
+        self.legacy_state_dir = Path(legacy_state_dir).resolve() if legacy_state_dir else store.state_dir
         self.cursor = JsonlCursor()
         self.lock = threading.RLock()
         self.cache = {}
@@ -257,6 +301,9 @@ class Workbench:
             manifest_path = self.source_path(source["manifest"]) if source.get("manifest") else directory / "run_manifest.json"
             manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
             config = {"algorithm": manifest.get("training", {}).get("algorithm") or (experiment.algorithm if experiment else None), "model": manifest.get("model", {}).get("id") or (experiment.model if experiment else None), "seed": manifest.get("training", {}).get("seed"), "total_steps": manifest.get("training", {}).get("total_steps") or (experiment.total_training_steps if experiment else None), **source.get("config", {})}
+            aggregations, mechanism = group_evidence(raw_rollouts, identity, config.get("algorithm"))
+            for aggregation in aggregations:
+                step_map[aggregation.step].update(aggregation.to_dict())
             evaluations = []
             for evaluation in source.get("evaluations", []):
                 path = self.source_path(evaluation["metrics"]) if evaluation.get("metrics") else None
@@ -264,7 +311,7 @@ class Workbench:
                 if evaluation.get("exit") and self.source_path(evaluation["exit"]).is_file():
                     entry["exit_code"] = int(self.source_path(evaluation["exit"]).read_text().strip())
                 evaluations.append(entry)
-            value = {"schema": "workbench-v2", "experiment_id": identity, "name": source.get("name", directory.name), "lineage": source.get("lineage", "unclassified"), "status": status, "exit_code": exit_code, "config": config, "manifest": manifest, "parameters": experiment.raw_parameters if experiment else {}, "progress": {"current_step": latest_log, "total_steps": config.get("total_steps")}, "latest_log_step": latest_log, "latest_rollout_step": latest_rollout, "collected_at": time.time(), "updated_at": max((entry[1] / 1e9 for entry in signature), default=None), "steps": rows, "evaluations": evaluations, "errors": warnings, "rollout_count": len(raw_rollouts), "log_metrics": [{"step": metric.step, "phase": metric.phase, "name": metric.metric_name, "value": metric.metric_value} for metric in metrics], "diagnostics": evaluate_experiment_rules(rows, status, RuleConfig()), "records": raw_rollouts}
+            value = {"schema": "workbench-v2", "experiment_id": identity, "name": source.get("name", directory.name), "lineage": source.get("lineage", "unclassified"), "status": status, "exit_code": exit_code, "config": config, "manifest": manifest, "parameters": experiment.raw_parameters if experiment else {}, "progress": {"current_step": latest_log, "total_steps": config.get("total_steps")}, "latest_log_step": latest_log, "latest_rollout_step": latest_rollout, "collected_at": time.time(), "updated_at": max((entry[1] / 1e9 for entry in signature), default=None), "steps": rows, "evaluations": evaluations, "errors": warnings, "rollout_count": len(raw_rollouts), "log_metrics": [{"step": metric.step, "phase": metric.phase, "name": metric.metric_name, "value": metric.metric_value} for metric in metrics], "diagnostics": evaluate_experiment_rules(rows, status, RuleConfig()), "mechanism": mechanism, "records": raw_rollouts}
             self.cache[identity] = (signature, value)
             return value
 
@@ -341,7 +388,7 @@ class Workbench:
                     key = f"{field}_{suffix}"
                     if key in filters and (not finite(record.get(field)) or not comparison(record[field], float(filters[key]))):
                         accepted = False
-            for field in ("finish_reason", "quality", "selected_for_update", "actor_update_executed", "at_length_cap", "format_valid", "acc"):
+            for field in ("finish_reason", "quality", "group_category", "group_signal", "selected_for_update", "actor_update_executed", "actor_log_observed", "effective_signal", "at_length_cap", "format_valid", "acc"):
                 if field in filters and str(record.get(field)).lower() != filters[field].lower():
                     accepted = False
             if accepted:
@@ -361,6 +408,7 @@ class Workbench:
             previous_step = None
             state = "insufficient_evidence"
             recent = []
+            history = []
             for step, value in sorted(series.items()):
                 if previous_step is not None and step != previous_step + 1:
                     count = recovery_count = 0
@@ -385,18 +433,31 @@ class Workbench:
                 elif active and recovery_count:
                     state = "recovering"
                 if event_type:
-                    event = {"id": f"{settings['version']}:{index}:{step}:{event_type}", "type": event_type, "rule": rule.get("name", rule["metric"]), "metric": rule["metric"], "step": step, "value": value, "window": rule.get("window", 1), "threshold": rule["threshold"], "recovery": rule["recovery"], "version": settings["version"], "origin": "historical_recompute" if historical else "observed_replay", "fact": {"baseline": recent[0], "change": value - recent[0], "values": list(recent)}, "candidate_causes": [], "missing_evidence": ["per-sample parameter delta"], "action": "Inspect samples and source metrics at this step"}
+                    baseline_values = history[-2 * rule.get("window", 1):-rule.get("window", 1) + 1 or None]
+                    baseline = statistics.median(baseline_values) if baseline_values else None
+                    candidates = []
+                    for metric, values in all_series.items():
+                        before = values.get(step - rule.get("window", 1))
+                        after = values.get(step)
+                        if metric != rule["metric"] and before is not None and after is not None and before != after and any(name in metric for name in ("format_valid_rate", "at_length_cap_rate", "grad_norm", "timing_s/gen")):
+                            candidates.append({"metric": metric, "before": before, "after": after, "status": "coincident_change_causality_unverified"})
+                    event = {"id": f"{settings['version']}:{index}:{step}:{event_type}", "type": event_type, "rule": rule.get("name", rule["metric"]), "metric": rule["metric"], "step": step, "value": value, "window": rule.get("window", 1), "threshold": rule["threshold"], "recovery": rule["recovery"], "version": settings["version"], "origin": "historical_recompute" if historical else "observed_replay", "fact": {"baseline": baseline, "change": value - baseline if baseline is not None else None, "values": list(recent)}, "candidate_causes": candidates, "missing_evidence": ["per-sample parameter delta"], "sample_query": {"from": step - rule.get("window", 1) + 1, "to": step}, "action": f"Inspect samples and source metrics at steps {step - rule.get('window', 1) + 1}–{step}"}
                     events.append(event)
-            states.append({"rule": rule.get("name", rule["metric"]), "state": state, "last_observed_step": previous_step})
+                history.append(value)
+            if previous_step is not None and (self.detail(identity)["latest_log_step"] or 0) > previous_step:
+                state = "insufficient_evidence"
+            states.append({"rule": rule.get("name", rule["metric"]), "state": state, "active": active, "last_observed_step": previous_step})
         path = self.state_dir / f"{identity}.{'history' if historical else 'online'}.events.json"
         previous = json.loads(path.read_text()) if path.is_file() else []
         unique = {event["id"]: event for event in previous}
         unique.update({event["id"]: event for event in events})
         _atomic_json(path, list(unique.values()))
-        legacy = self.store._object_dir(identity) / "events.jsonl"
+        source = self.sources[identity]
+        legacy_id = self.store.experiment_id(self.source_path(source["log"]).parent) if source.get("log") else identity
+        legacy = self.legacy_state_dir / "experiments" / legacy_id / "events.jsonl"
         legacy_events = []
         if legacy.is_file():
-            legacy_events = [{**event, "origin": "legacy_refresh_observation"} for event in self.cursor.read(legacy)[0]]
+            legacy_events = [{**event, "id": "legacy-" + hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest()[:16], "rule": event.get("label"), "metric": None, "fact": {"refresh_observation_step": event.get("step")}, "action": "Inspect original event observation", "origin": "legacy_refresh_observation"} for event in self.cursor.read(legacy)[0]]
         return {"states": states, "events": list(unique.values()) + legacy_events}
 
     def material(self, identity, kind, text=""):

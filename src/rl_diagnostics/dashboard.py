@@ -20,13 +20,13 @@ STATIC_DIR = Path(__file__).with_name("web")
 
 
 class DashboardState:
-    def __init__(self, store: ExperimentStore, refresh_seconds: int, source_index: str | Path | None = None) -> None:
+    def __init__(self, store: ExperimentStore, refresh_seconds: int, source_index: str | Path | None = None, legacy_state_dir: str | None = None) -> None:
         self.store = store
         self.refresh_seconds = refresh_seconds
         self.refresh_lock = threading.Lock()
         self.last_refresh = 0.0
         self.last_error: str | None = None
-        self.workbench = Workbench(store, source_index)
+        self.workbench = Workbench(store, source_index, legacy_state_dir)
 
     def refresh(self, force: bool = False) -> list[dict]:
         with self.refresh_lock:
@@ -318,9 +318,10 @@ def serve(
     refresh_seconds: int = 10,
     stale_seconds: int = 300,
     source_index: str | None = None,
+    legacy_state_dir: str | None = None,
 ) -> None:
     store = ExperimentStore(runs_root, state_dir, stale_seconds=stale_seconds)
-    state = DashboardState(store, refresh_seconds, source_index)
+    state = DashboardState(store, refresh_seconds, source_index, legacy_state_dir)
     if source_index is None:
         state.refresh(force=True)
     stop = threading.Event()
@@ -349,6 +350,7 @@ def main() -> int:
     parser.add_argument("--refresh-seconds", type=int, default=10)
     parser.add_argument("--stale-seconds", type=int, default=300)
     parser.add_argument("--source-index", help="Explicit server-relative source mapping for V2")
+    parser.add_argument("--legacy-state-dir", help="Read-only source of previous dashboard observation events")
     args = parser.parse_args()
     serve(
         runs_root=args.runs_root,
@@ -358,6 +360,7 @@ def main() -> int:
         refresh_seconds=max(args.refresh_seconds, 2),
         stale_seconds=max(args.stale_seconds, 10),
         source_index=args.source_index,
+        legacy_state_dir=args.legacy_state_dir,
     )
     return 0
 

@@ -76,6 +76,7 @@ type Settings = {
   pinned?: boolean;
 };
 type Detail = Run & {
+  mechanism: {cards: Record<string, unknown>[]};
   steps: Record<string, unknown>[];
   diagnostics: Record<string, unknown>[];
   evaluations: Record<string, unknown>[];
@@ -417,6 +418,8 @@ function Samples({
           ["advantage_max", "最高 Advantage"],
           ["length_min", "最短长度"],
           ["finish_reason", "终止原因"],
+          ["group_category", "组正确性类别"],
+          ["group_signal", "组信号类别"],
         ].map(([name, label]) => (
           <input
             key={name}
@@ -432,6 +435,8 @@ function Samples({
           "acc",
           "selected_for_update",
           "actor_update_executed",
+          "actor_log_observed",
+          "effective_signal",
         ].map((name) => (
           <select
             key={name}
@@ -470,7 +475,7 @@ function Samples({
                 "Advantage",
                 "长度",
                 "格式",
-                "更新记录",
+                "Actor 日志 / 路径标记",
                 "操作",
               ].map((label) => (
                 <th key={label}>{label}</th>
@@ -491,7 +496,7 @@ function Samples({
                   {pretty(record.length)} / {pretty(record.limit)}
                 </td>
                 <td>{pretty(record.format_valid)}</td>
-                <td>{pretty(record.actor_update_executed)}</td>
+                <td>{pretty(record.actor_log_observed)} / {pretty(record.update_path_marker)}</td>
                 <td>
                   <button onClick={() => setOpened(record)}>原文</button>
                   <button
@@ -894,6 +899,7 @@ function App() {
   const [series, setSeries] = useState<Series[]>([]);
   const [fields, setFields] = useState<Field[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
+  const [ruleStates, setRuleStates] = useState<Record<string, unknown>[]>([]);
   const [settings, setSettings] = useState<Settings>({
     version: 0,
     metrics: [],
@@ -950,7 +956,7 @@ function App() {
         request<Series[]>(`/runs/${identity}/series`, options),
         request<Field[]>(`/runs/${identity}/fields`, options),
         request<Settings>(`/runs/${identity}/settings`, options),
-        request<{ events: Event[] }>(`/runs/${identity}/events`, options),
+      request<{ events: Event[]; states: Record<string, unknown>[] }>(`/runs/${identity}/events`, options),
       ])
         .then(
           ([nextDetail, nextSeries, nextFields, nextSettings, nextEvents]) => {
@@ -959,6 +965,7 @@ function App() {
             setFields(nextFields);
             setSettings(nextSettings);
             setEvents(nextEvents.events);
+        setRuleStates(nextEvents.states);
             setError("");
           },
         )
@@ -1369,6 +1376,7 @@ function App() {
                     <h2>规则事件与证据</h2>
                     <ExportLinks identity={identity} kind="events" />
                   </div>
+                  {ruleStates.map((state, index) => <p key={index}>{pretty(state.rule)} · {pretty(state.state)} · 最近证据步 {pretty(state.last_observed_step)}</p>)}
                   {events.length === 0 && (
                     <p className="empty">
                       当前没有自定义规则事件，可在指标配置中添加规则。
@@ -1394,6 +1402,8 @@ function App() {
                       <p>{event.action}</p>
                     </article>
                   ))}
+                  <h3>机制证据</h3>
+                  {detail.mechanism?.cards.map((card, index) => <article className="event-card" key={index}><h3>{pretty(card.title)}</h3><pre>{JSON.stringify(card, null, 2)}</pre></article>)}
                   <h3>现有诊断规则</h3>
                   {detail.diagnostics.map((diagnosis, index) => (
                     <article className="event-card" key={index}>

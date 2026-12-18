@@ -49,6 +49,8 @@ def build_sources(root: Path, checkpoint_model_mount: str | None = None) -> dict
         if not checkpoint.is_file():
             continue
         target = Path(checkpoint.read_text().strip())
+        if not target.is_absolute():
+            target = (root.parent / target).resolve()
         match = re.search(r"global_step_(\d+)", str(target))
         for parent_name, parent in sources.items():
             if parent_name == run_name or not target.is_relative_to(root / parent_name):
