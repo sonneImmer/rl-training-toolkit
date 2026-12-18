@@ -151,7 +151,12 @@ def make_handler(state: DashboardState):
                     self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
                     return
                 state.workbench.discover()
-                self._json(state.workbench.save_settings(parts[3], body))
+                if not isinstance(body, dict):
+                    raise ValueError("settings payload must be an object")
+                if "template" in body:
+                    self._json(state.workbench.apply_template(parts[3], body["template"]))
+                else:
+                    self._json(state.workbench.save_settings(parts[3], body))
             except (ValueError, OSError, TypeError) as error:
                 self._json({"error": redact(str(error))}, HTTPStatus.BAD_REQUEST)
 
@@ -239,7 +244,8 @@ def make_handler(state: DashboardState):
             elif format_name == "txt":
                 chunks = [str(rows[0].get("content", "")) if rows else ""]
             elif format_name == "html":
-                payload = html.escape(json.dumps({"metadata": metadata, "data": list(safe_rows)}, ensure_ascii=False, indent=2))
+                report_rows = list(safe_rows) if kind in {"metrics", "events", "evaluations"} else []
+                payload = html.escape(json.dumps({"metadata": metadata, "data": report_rows, "raw_material_included": False}, ensure_ascii=False, indent=2))
                 chunks = [f'<!doctype html><meta charset="utf-8"><title>Run evidence</title><h1>{html.escape(identity)}</h1><pre>{payload}</pre>']
             else:
                 def json_chunks():

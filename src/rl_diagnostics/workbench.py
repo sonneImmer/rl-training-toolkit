@@ -187,6 +187,15 @@ class Workbench:
             _atomic_json(self.state_dir / f"{identity}.settings.json", saved)
             return saved
 
+    def apply_template(self, identity, template):
+        available = {(field["source"], field["path"]): field for field in self.fields(identity)}
+        for metric in template.get("metrics", []):
+            field = available.get((metric.get("source"), metric.get("path")))
+            if not field or field["conflict"] or field["version"] != metric.get("field_version") or field["granularity"] != metric.get("granularity") or field["types"] != metric.get("types"):
+                raise ValueError("template field source, version, granularity or type is incompatible")
+        settings = self.settings(identity)
+        return self.save_settings(identity, {**settings, "metrics": template.get("metrics", []), "rules": template.get("rules", [])})
+
     def list_runs(self):
         with self.lock:
             self.discover()
@@ -485,6 +494,8 @@ class Workbench:
         source = self.sources[identity]
         legacy_id = self.store.experiment_id(self.source_path(source["log"]).parent) if source.get("log") else identity
         legacy = self.legacy_state_dir / "experiments" / legacy_id / "events.jsonl"
+        if not legacy.is_file():
+            legacy = self.legacy_state_dir / "restored" / legacy_id / "events.jsonl"
         legacy_events = []
         if legacy.is_file():
             legacy_events = [{**event, "id": "legacy-" + hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest()[:16], "rule": event.get("label"), "metric": None, "fact": {"refresh_observation_step": event.get("step")}, "action": "Inspect original event observation", "origin": "legacy_refresh_observation"} for event in self.cursor.read(legacy)[0]]

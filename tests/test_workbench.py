@@ -116,3 +116,12 @@ def test_compare_preserves_unaligned_endpoints(workbench):
     assert metric["aligned_steps"] == [2]
     assert [curve["unaligned_count"] for curve in metric["series"]] == [1, 1]
     assert [item["last_log_step"] for item in result["runs"]] == [2, 3]
+
+
+def test_template_checks_compatible_field_identity(workbench):
+    identity = next(iter(workbench.sources))
+    definition = {"source": "rollout", "path": "format_valid", "field_version": 1, "granularity": "sample", "types": ["boolean"], "name": "format", "aggregation": "rate"}
+    saved = workbench.apply_template(identity, {"metrics": [definition]})
+    assert saved["version"] == 1
+    with pytest.raises(ValueError, match="incompatible"):
+        workbench.apply_template(identity, {"metrics": [{**definition, "types": ["number"]}]})

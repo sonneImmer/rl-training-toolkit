@@ -61,6 +61,9 @@ type Rule = {
   window: number;
 };
 type Metric = {
+  field_version?: number;
+  granularity?: string;
+  types?: string[];
   name: string;
   source: string;
   path: string;
@@ -642,9 +645,16 @@ function Configuration({
   const [error, setError] = useState("");
   const perform = (next: Settings) =>
     save(next).catch((error) => setError(String(error)));
+  async function importTemplate(file: File) {
+    try {
+      await request(`/runs/${identity}/settings`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({template: JSON.parse(await file.text())})});
+      location.reload();
+    } catch (error) {setError(String(error));}
+  }
   return (
     <section>
       <h2>指标与规则配置</h2>
+      <div className="section-head"><button onClick={() => download('workbench-template.json', JSON.stringify({metrics: settings.metrics, rules: settings.rules}, null, 2))}>导出模板</button><label>导入模板 <input type="file" accept="application/json,.json" onChange={event => {const file = event.target.files?.[0]; if (file) void importTemplate(file);}}/></label></div>
       <p className="muted">
         作用域为当前 Run。配置版本 {settings.version}，设置写入服务器
         state-dir。
@@ -712,6 +722,9 @@ function Configuration({
                       name,
                       source: selected.source,
                       path: selected.path,
+                      field_version: selected.version,
+                      granularity: selected.granularity,
+                      types: selected.types,
                       aggregation,
                       direction,
                       unit,
@@ -1351,10 +1364,18 @@ function App() {
                       onChange={(event) => setMetricSearch(event.target.value)}
                     />
                     <ExportLinks identity={identity} kind="metrics" />
+                    <button onClick={() => save({...settings, layout: []}).catch(error => setError(String(error)))}>重置图表顺序</button>
                   </div>
                   <div className="chart-grid">
-                    {curves.map((item) => (
-                      <Chart
+                    {[...curves].sort((first, second) => (settings.layout.indexOf(first.key) + settings.layout.length + 1) % (settings.layout.length + 1) - (settings.layout.indexOf(second.key) + settings.layout.length + 1) % (settings.layout.length + 1)).map((item) => (
+                      <div key={item.key} draggable onDragStart={event => event.dataTransfer.setData("text/plain", item.key)} onDragOver={event => event.preventDefault()} onDrop={event => {
+                        event.preventDefault();
+                        const moved = event.dataTransfer.getData("text/plain");
+                        if (!series.some(curve => curve.key === moved) || moved === item.key) return;
+                        const order = [...settings.layout, ...series.map(curve => curve.key).filter(key => !settings.layout.includes(key))].filter(key => key !== moved);
+                        order.splice(order.indexOf(item.key), 0, moved);
+                        save({...settings, layout: order}).catch(error => setError(String(error)));
+                      }}><Chart
                         key={item.key}
                         title={item.key}
                         series={[item]}
@@ -1365,7 +1386,7 @@ function App() {
                           )?.threshold
                         }
                         onStep={openStep}
-                      />
+                      /></div>
                     ))}
                   </div>
                 </>
