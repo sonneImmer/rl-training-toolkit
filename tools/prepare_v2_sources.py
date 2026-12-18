@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 
-def build_sources(root: Path) -> dict:
+def build_sources(root: Path, checkpoint_model_mount: str | None = None) -> dict:
     root = root.resolve()
     sources = {}
     for run in sorted(root.iterdir()):
@@ -54,8 +54,13 @@ def build_sources(root: Path) -> dict:
             if parent_name == run_name or not target.is_relative_to(root / parent_name):
                 continue
             for evaluation in source["evaluations"]:
+                metrics = json.loads((root / evaluation["metrics"]).read_text())
+                if checkpoint_model_mount is None or metrics.get("model") != checkpoint_model_mount:
+                    continue
                 linked = {**evaluation, "checkpoint_step": int(match.group(1)) if match else None, "association": "recorded_checkpoint_path", "attempt_run": run_name, "exit": source["exit"]}
                 parent["evaluations"].append(linked)
+            if not source["evaluations"]:
+                parent["evaluations"].append({"metrics": None, "evaluation_id": run_name, "checkpoint_step": int(match.group(1)) if match else None, "association": "recorded_checkpoint_path", "attempt_run": run_name, "exit": source["exit"], "status": "metrics_missing"})
             source["parent_run"] = parent_name
             source["config"]["evaluated_checkpoint_step"] = int(match.group(1)) if match else None
     return sources
@@ -65,8 +70,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs-root", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--checkpoint-model-mount", help="Recorded evaluator model mount associated with checkpoint-path")
     args = parser.parse_args()
-    sources = build_sources(args.runs_root)
+    sources = build_sources(args.runs_root, args.checkpoint_model_mount)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     if args.output.exists():
         raise ValueError("source mapping already exists, choose a new output")

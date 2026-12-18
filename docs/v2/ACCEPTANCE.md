@@ -27,3 +27,13 @@
 新增完整行 JSONL 增量游标，覆盖追加、半行、重写、删除后的重建、重复刷新与重启。可选分片 EvidenceWriter 独立验证 generated / selected / updated 证据，按 run / rank / step / attempt / uid / rollout_id 去重关联，未部署到历史训练环境。
 
 动态字段按来源、路径、粒度和版本编目，支持布尔比率、数值均值、低基数类别计数、覆盖与类型冲突。自定义配置保存在独立 state-dir，使用版本冲突检测。新增阶段化写入和读取测试，定向测试共 10 passed。对应测试为 `tests/test_workbench.py` 和 `tests/test_experiment_bundle.py`。实时 HTTP 和浏览器在 C/F 验证。
+
+## 阶段 C · 2026-12-18
+
+React 19.2.0、TypeScript 5.9.3、ECharts 6.0.0 已锁定依赖并预构建，`npm run build` 退出 0。沿用 Python HTTP 服务，新增 `/v2/` 与 `/api/v2/`，旧路由保留。运行端通过本地资源启动，浏览器回归阻断所有跨源请求。
+
+真实服务器已启动 `8766/v2/`，使用独立 state-dir 与经核验的 source-index。接口读到 GRPO 的 625 步 / 25,000 条 Rollout、NGRPO 的日志 172 步 / Rollout 173 步 / 6,920 条，以及 SFT 独立日志。核验中修正 SFT 末步解析和 Base 评测归属，失败评测 attempt 与成功复评分别保留。
+
+HTTP 新增 4 项测试通过，验证实时接口、旧路由、跨页导出、来源校验、脱敏及路径越界。Chromium 实测 10 项交互检查通过，耗时 18.6 秒，页面异常 0，包含刷新焦点、暂停跟随、PNG/SVG、样本分页/原文、日志检索、字段发现和 390px 窄屏。截图保存在服务器受控目录，初轮截图中文字体缺失已列入最终浏览器复验。
+
+三条正式运行的 174 个 Checkpoint 分片已原址重算 SHA-256，累计 720,797,780,766 字节，所有文件读前读后大小与 mtime 一致。分片清单和散列留在受控归档，权重原址保留。

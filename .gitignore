@@ -25,3 +25,4 @@ rule_eval_output/
 !tests/golden_data/**/*.jsonl
 .test-deps/
 .jupyter-deps/
+frontend/node_modules/

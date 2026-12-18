@@ -70,6 +70,7 @@ class Workbench:
         self.cursor = JsonlCursor()
         self.lock = threading.RLock()
         self.cache = {}
+        self.summary_cache = {}
         self.sources = {}
 
     def source_path(self, relative: str) -> Path:
@@ -109,7 +110,10 @@ class Workbench:
         if source.get("exit"):
             paths.append(self.source_path(source["exit"]))
         for evaluation in source.get("evaluations", []):
-            paths.append(self.source_path(evaluation["metrics"]))
+            if evaluation.get("metrics"):
+                paths.append(self.source_path(evaluation["metrics"]))
+            if evaluation.get("exit"):
+                paths.append(self.source_path(evaluation["exit"]))
         return tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) for path in paths if path.is_file())
 
     def settings(self, identity):
@@ -142,8 +146,40 @@ class Workbench:
     def list_runs(self):
         with self.lock:
             self.discover()
-            items = [self.detail(identity) for identity in self.sources]
-            return [{key: item.get(key) for key in ("experiment_id", "name", "status", "config", "progress", "latest_log_step", "latest_rollout_step", "collected_at", "updated_at", "exit_code", "errors", "lineage")} | {"pinned": self.settings(item["experiment_id"]).get("pinned", False)} for item in items]
+            items = []
+            for identity, source in self.sources.items():
+                paths = [self.source_path(source[key]) for key in ("log", "rollouts", "exit", "manifest") if source.get(key)]
+                signature = tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) for path in paths if path.exists())
+                previous = self.summary_cache.get(identity)
+                if previous and previous[0] == signature:
+                    items.append({**previous[1], "pinned": self.settings(identity).get("pinned", False)})
+                    continue
+                config = dict(source.get("config", {}))
+                if source.get("manifest"):
+                    path = self.source_path(source["manifest"])
+                    if path.is_file():
+                        manifest = json.loads(path.read_text())
+                        config = {**manifest.get("training", {}), **config}
+                latest_log = None
+                if source.get("log"):
+                    path = self.source_path(source["log"])
+                    if path.is_file():
+                        with path.open("rb") as stream:
+                            stream.seek(max(0, path.stat().st_size - 131072))
+                            matches = re.findall(rb"step:(\d+)\s*-", stream.read())
+                        latest_log = max((int(value) for value in matches), default=None)
+                latest_rollout = max((int(path.stem) for path in self.source_path(source["rollouts"]).glob("*.jsonl") if path.stem.isdigit()), default=None) if source.get("rollouts") else None
+                exit_code = None
+                if source.get("exit") and self.source_path(source["exit"]).is_file():
+                    try:
+                        exit_code = int(self.source_path(source["exit"]).read_text().strip())
+                    except ValueError:
+                        pass
+                status = "completed" if exit_code == 0 else "timeout" if exit_code == 124 else "failed" if exit_code is not None else "unconfirmed"
+                summary = {"experiment_id": identity, "name": source.get("name", source["relative"]), "status": status, "lineage": source.get("lineage", "unclassified"), "config": config, "progress": {"current_step": latest_log, "total_steps": config.get("total_steps")}, "latest_log_step": latest_log, "latest_rollout_step": latest_rollout, "collected_at": time.time(), "pinned": self.settings(identity).get("pinned", False)}
+                self.summary_cache[identity] = (signature, summary)
+                items.append(summary)
+            return items
 
     def detail(self, identity):
         with self.lock:
@@ -210,8 +246,12 @@ class Workbench:
                     exit_code = int(self.source_path(source["exit"]).read_text().strip())
                 except ValueError:
                     warnings.append({"error": "invalid exit code"})
-            latest_log = max((metric.step for metric in metrics if metric.phase == "train"), default=None)
-            latest_log = latest_log if latest_log is not None else max((row["step"] for row in steps), default=None)
+            latest_log = max((row["step"] for row in steps), default=None)
+            actor_steps = {metric.step for metric in metrics if metric.metric_name in {"actor/pg_loss", "actor/grad_norm"}}
+            for record in raw_rollouts:
+                record["update_path_marker"] = record.get("actor_update_executed")
+                record["actor_log_observed"] = record["step"] in actor_steps
+                record["parameter_change"] = "not_recorded"
             latest_rollout = max(by_step, default=None)
             status = "completed" if exit_code == 0 else "timeout" if exit_code == 124 else "failed" if exit_code is not None else "observing" if signature and time.time() - max(entry[1] for entry in signature) / 1e9 < self.store.stale_seconds else "stopped"
             manifest_path = self.source_path(source["manifest"]) if source.get("manifest") else directory / "run_manifest.json"
@@ -219,9 +259,11 @@ class Workbench:
             config = {"algorithm": manifest.get("training", {}).get("algorithm") or (experiment.algorithm if experiment else None), "model": manifest.get("model", {}).get("id") or (experiment.model if experiment else None), "seed": manifest.get("training", {}).get("seed"), "total_steps": manifest.get("training", {}).get("total_steps") or (experiment.total_training_steps if experiment else None), **source.get("config", {})}
             evaluations = []
             for evaluation in source.get("evaluations", []):
-                path = self.source_path(evaluation["metrics"])
-                if path.is_file():
-                    evaluations.append({**evaluation, "metrics": json.loads(path.read_text()), "observed_at": path.stat().st_mtime})
+                path = self.source_path(evaluation["metrics"]) if evaluation.get("metrics") else None
+                entry = {**evaluation, "metrics": json.loads(path.read_text()) if path and path.is_file() else {}, "observed_at": path.stat().st_mtime if path and path.is_file() else None}
+                if evaluation.get("exit") and self.source_path(evaluation["exit"]).is_file():
+                    entry["exit_code"] = int(self.source_path(evaluation["exit"]).read_text().strip())
+                evaluations.append(entry)
             value = {"schema": "workbench-v2", "experiment_id": identity, "name": source.get("name", directory.name), "lineage": source.get("lineage", "unclassified"), "status": status, "exit_code": exit_code, "config": config, "manifest": manifest, "parameters": experiment.raw_parameters if experiment else {}, "progress": {"current_step": latest_log, "total_steps": config.get("total_steps")}, "latest_log_step": latest_log, "latest_rollout_step": latest_rollout, "collected_at": time.time(), "updated_at": max((entry[1] / 1e9 for entry in signature), default=None), "steps": rows, "evaluations": evaluations, "errors": warnings, "rollout_count": len(raw_rollouts), "log_metrics": [{"step": metric.step, "phase": metric.phase, "name": metric.metric_name, "value": metric.metric_value} for metric in metrics], "diagnostics": evaluate_experiment_rules(rows, status, RuleConfig()), "records": raw_rollouts}
             self.cache[identity] = (signature, value)
             return value

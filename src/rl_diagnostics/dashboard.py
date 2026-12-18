@@ -6,24 +6,27 @@ import json
 import mimetypes
 import threading
 import time
+import html
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .experiment_store import ExperimentStore
+from .workbench import Workbench, csv_rows, redact
 
 
 STATIC_DIR = Path(__file__).with_name("web")
 
 
 class DashboardState:
-    def __init__(self, store: ExperimentStore, refresh_seconds: int) -> None:
+    def __init__(self, store: ExperimentStore, refresh_seconds: int, source_index: str | Path | None = None) -> None:
         self.store = store
         self.refresh_seconds = refresh_seconds
         self.refresh_lock = threading.Lock()
         self.last_refresh = 0.0
         self.last_error: str | None = None
+        self.workbench = Workbench(store, source_index)
 
     def refresh(self, force: bool = False) -> list[dict]:
         with self.refresh_lock:
@@ -77,8 +80,11 @@ def make_handler(state: DashboardState):
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
                 return
-            relative = "index.html" if path in ("", "/") else path.lstrip("/")
+            relative = "v2/index.html" if path in ("/v2", "/v2/") else "index.html" if path in ("", "/") else path.lstrip("/")
             candidate = (STATIC_DIR / relative).resolve()
+            if not candidate.is_relative_to(STATIC_DIR.resolve()):
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
             if not candidate.is_file():
                 candidate = STATIC_DIR / "index.html"
             self.send_response(HTTPStatus.OK)
@@ -90,6 +96,14 @@ def make_handler(state: DashboardState):
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             path = unquote(parsed.path)
+            if path.startswith("/api/v2/"):
+                try:
+                    self._v2_api(path, {key: values[-1] for key, values in parse_qs(parsed.query).items()})
+                except KeyError:
+                    self._json({"error": "run not found"}, HTTPStatus.NOT_FOUND)
+                except (ValueError, OSError) as error:
+                    self._json({"error": redact(str(error))}, HTTPStatus.BAD_REQUEST)
+                return
             if path == "/api/health":
                 self._json({
                     "ok": state.last_error is None,
@@ -120,6 +134,109 @@ def make_handler(state: DashboardState):
                 self._experiment_api(path, parse_qs(parsed.query))
                 return
             self._static(path)
+
+        def do_POST(self) -> None:
+            path = unquote(urlparse(self.path).path)
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc != self.headers.get("Host"):
+                self._json({"error": "origin mismatch"}, HTTPStatus.FORBIDDEN)
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 1_000_000:
+                    raise ValueError("invalid payload size")
+                body = json.loads(self.rfile.read(length))
+                parts = path.strip("/").split("/")
+                if len(parts) != 5 or parts[:3] != ["api", "v2", "runs"] or parts[4] != "settings":
+                    self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+                    return
+                state.workbench.discover()
+                self._json(state.workbench.save_settings(parts[3], body))
+            except (ValueError, OSError, TypeError) as error:
+                self._json({"error": redact(str(error))}, HTTPStatus.BAD_REQUEST)
+
+        def _v2_api(self, path, query):
+            workbench = state.workbench
+            if path == "/api/v2/runs":
+                self._json(redact(workbench.list_runs()))
+                return
+            parts = path.strip("/").split("/")
+            if not 4 <= len(parts) <= 5 or parts[:3] != ["api", "v2", "runs"]:
+                self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+                return
+            identity = parts[3]
+            action = parts[4] if len(parts) == 5 else "detail"
+            if action == "settings":
+                workbench.discover()
+                self._json(workbench.settings(identity))
+            elif action == "detail":
+                detail = workbench.detail(identity)
+                self._json(redact({key: value for key, value in detail.items() if key != "records"}))
+            elif action == "series":
+                self._json(workbench.series(identity))
+            elif action == "fields":
+                self._json(redact(workbench.fields(identity)))
+            elif action == "events":
+                self._json(workbench.events(identity, query.get("historical") == "true"))
+            elif action == "rollouts":
+                records = workbench.query(identity, query)
+                offset = max(0, int(query.get("offset", 0)))
+                limit = min(100, max(1, int(query.get("limit", 25))))
+                self._json({"records": redact(records[offset:offset + limit]), "total": len(records), "offset": offset, "limit": limit})
+            elif action == "material":
+                self._json(workbench.material(identity, query.get("kind", "log"), query.get("text", "")))
+            elif action == "export":
+                self._v2_export(identity, query)
+            else:
+                self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+
+        def _v2_export(self, identity, query):
+            workbench = state.workbench
+            detail = workbench.detail(identity)
+            kind = query.get("kind", "rollouts")
+            if kind == "rollouts":
+                rows = workbench.query(identity, query)
+            elif kind == "metrics":
+                rows = [{"metric": series["key"], "step": step, "value": value} for series in workbench.series(identity) for step, value in series["points"]]
+            elif kind in {"log", "config", "environment"}:
+                value = workbench.material(identity, kind, query.get("text", ""))
+                rows = [{"content": value}]
+            elif kind == "events":
+                rows = workbench.events(identity)["events"]
+            elif kind == "evaluations":
+                rows = detail["evaluations"]
+            else:
+                raise ValueError("unsupported export kind")
+            metadata = {"run": identity, "kind": kind, "filters": query, "records": len(rows), "denominator": detail["rollout_count"] if kind == "rollouts" else len(rows), "schema": "workbench-export-v2", "collected_at": detail["collected_at"]}
+            format_name = query.get("format", "json")
+            if format_name not in {"json", "jsonl", "csv", "txt", "html"}:
+                raise ValueError("unsupported export format")
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", {"json": "application/json", "jsonl": "application/x-ndjson", "csv": "text/csv", "txt": "text/plain", "html": "text/html"}[format_name] + "; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="{identity}-{kind}.{format_name}"')
+            self.send_header("X-Export-Metadata", json.dumps(metadata, ensure_ascii=True))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            safe_rows = (redact(row) for row in rows)
+            if format_name == "csv":
+                chunks = csv_rows(safe_rows)
+            elif format_name == "jsonl":
+                chunks = (json.dumps(row, ensure_ascii=False) + "\n" for row in safe_rows)
+            elif format_name == "txt":
+                chunks = [str(rows[0].get("content", "")) if rows else ""]
+            elif format_name == "html":
+                payload = html.escape(json.dumps({"metadata": metadata, "data": list(safe_rows)}, ensure_ascii=False, indent=2))
+                chunks = [f'<!doctype html><meta charset="utf-8"><title>Run evidence</title><h1>{html.escape(identity)}</h1><pre>{payload}</pre>']
+            else:
+                def json_chunks():
+                    yield '{"metadata":' + json.dumps(metadata, ensure_ascii=False) + ',"data":['
+                    for index, row in enumerate(safe_rows):
+                        yield ("," if index else "") + json.dumps(row, ensure_ascii=False)
+                    yield "]}"
+                chunks = json_chunks()
+            for chunk in chunks:
+                self.wfile.write(chunk.encode("utf-8"))
 
         def _experiment_api(self, path: str, query: dict[str, list[str]]) -> None:
             suffix = path.removeprefix("/api/experiments/")
@@ -155,7 +272,7 @@ def make_handler(state: DashboardState):
             self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 
         def _static(self, path: str) -> None:
-            relative = "index.html" if path in ("", "/") else path.lstrip("/")
+            relative = "v2/index.html" if path in ("/v2", "/v2/") else "index.html" if path in ("", "/") else path.lstrip("/")
             candidate = (STATIC_DIR / relative).resolve()
             try:
                 candidate.relative_to(STATIC_DIR.resolve())
@@ -200,13 +317,16 @@ def serve(
     port: int = 8765,
     refresh_seconds: int = 10,
     stale_seconds: int = 300,
+    source_index: str | None = None,
 ) -> None:
     store = ExperimentStore(runs_root, state_dir, stale_seconds=stale_seconds)
-    state = DashboardState(store, refresh_seconds)
-    state.refresh(force=True)
+    state = DashboardState(store, refresh_seconds, source_index)
+    if source_index is None:
+        state.refresh(force=True)
     stop = threading.Event()
     worker = threading.Thread(target=_refresh_loop, args=(state, stop), daemon=True)
-    worker.start()
+    if source_index is None:
+        worker.start()
     server = ThreadingHTTPServer((host, port), make_handler(state))
     print(f"RL dashboard: http://{host}:{port}")
     print(f"Runs root: {Path(runs_root).resolve()}")
@@ -228,6 +348,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--refresh-seconds", type=int, default=10)
     parser.add_argument("--stale-seconds", type=int, default=300)
+    parser.add_argument("--source-index", help="Explicit server-relative source mapping for V2")
     args = parser.parse_args()
     serve(
         runs_root=args.runs_root,
@@ -236,6 +357,7 @@ def main() -> int:
         port=args.port,
         refresh_seconds=max(args.refresh_seconds, 2),
         stale_seconds=max(args.stale_seconds, 10),
+        source_index=args.source_index,
     )
     return 0
 

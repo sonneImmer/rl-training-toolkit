@@ -18,7 +18,7 @@ rl-diagnostics = "rl_diagnostics.cli:main"
 rl-dashboard = "rl_diagnostics.dashboard:main"
 
 [tool.setuptools.package-data]
-rl_diagnostics = ["web/*.html", "web/*.css", "web/*.js"]
+rl_diagnostics = ["web/*.html", "web/*.css", "web/*.js", "web/v2/*.html", "web/v2/*.css", "web/v2/*.js"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

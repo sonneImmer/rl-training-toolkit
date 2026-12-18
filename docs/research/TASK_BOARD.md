@@ -2,7 +2,7 @@
 
 ## CURRENT PHASE
 
-**V2-C · IN_PROGRESS**。开发基线 `e435ba3`，独立工作树和 `feat/dashboard-v2` 分支。A 的 93 个运行目录、3,757 个证据文件已归档恢复校验。B 已完成 source-index、完整行增量读取、分片分阶段证据和动态字段/版本化配置，定向测试 10 passed，服务器映射 65 个独立运行根。下一步构建 React/TypeScript 实时界面并在 Python 服务挂载 `/v2/`，继续 D/E/F/G。Checkpoint 原址保留，分片散列重算待验证。证据见 [验收记录](../v2/ACCEPTANCE.md)。
+**V2-D · IN_PROGRESS**。A/B/C 已形成首版服务器实时工作台，服务地址为服务器 `8766/v2/`，旧页面和原 `8765` 服务均可访问。React/TypeScript/ECharts 预构建通过，HTTP 定向 4 项通过，Chromium 10 项交互通过。65 个独立运行根由显式清单接入，三条正式运行的 174 个权重分片已原址重算散列。下一步完善逐步告警、归因与样本，继续 E/F/G。验收层次与剩余缺口见 [验收记录](../v2/ACCEPTANCE.md)，功能入口见 [功能对照](../v2/FEATURE_PARITY.md)。
 
 ## 历史研究记录 · 以下旧指令仅供追溯，不触发执行
 
