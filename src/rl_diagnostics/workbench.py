@@ -389,6 +389,8 @@ class Workbench:
                 continue
             if filters.get("uid") and str(record.get("uid")) != filters["uid"]:
                 continue
+            if filters.get("sample_id") and record.get("sample_id") != filters["sample_id"]:
+                continue
             if text and text not in (str(record.get("prompt", "")) + str(record.get("response", ""))).lower():
                 continue
             accepted = True
@@ -404,11 +406,32 @@ class Workbench:
                 result.append(record)
         return result
 
-    def compare(self, identities, baseline):
+    @staticmethod
+    def comparison_axis(detail, alignment):
+        if alignment == "step":
+            return None
+        metric = {"time": "timing_s/step", "tokens": "perf/total_num_tokens"}[alignment]
+        measurements = defaultdict(set)
+        for item in detail["log_metrics"]:
+            if item["phase"] == "train" and item["name"] == metric and finite(item["value"]) and item["value"] > 0:
+                measurements[item["step"]].add(item["value"])
+        axis = {}
+        total = 0
+        for step in range(1, (detail["latest_log_step"] or 0) + 1):
+            if len(measurements[step]) != 1:
+                break
+            total += next(iter(measurements[step]))
+            axis[step] = total
+        return axis
+
+    def compare(self, identities, baseline, alignment="step"):
         identities = list(dict.fromkeys(identities))
         if not 2 <= len(identities) <= 12 or baseline not in identities:
             raise ValueError("select 2–12 runs and an included baseline")
+        if alignment not in {"step", "time", "tokens"}:
+            raise ValueError("unsupported comparison axis")
         details = [self.detail(identity) for identity in identities]
+        axes = {item["experiment_id"]: self.comparison_axis(item, alignment) for item in details}
         position = identities.index(baseline)
         configs = [dict(scalar_fields({"config": item["config"], "manifest": item["manifest"]})) for item in details]
         config_rows = []
@@ -417,14 +440,18 @@ class Workbench:
             config_rows.append({"key": key, "values": values, "changed": any(value != values[position] for value in values)})
         curves = defaultdict(dict)
         for item in details:
+            axis = axes[item["experiment_id"]]
             for series in self.series(item["experiment_id"]):
-                curves[series["key"]][item["experiment_id"]] = dict(series["points"])
+                points = {step if axis is None else axis[step]: value for step, value in series["points"] if axis is None or step in axis}
+                if points:
+                    curves[series["key"]][item["experiment_id"]] = points
         common = []
         for key, by_run in sorted(curves.items()):
             if baseline not in by_run or len(by_run) < 2:
                 continue
             aligned = set.intersection(*(set(points) for points in by_run.values()))
-            common.append({"key": key, "aligned_steps": sorted(aligned), "series": [{"key": key, "run": item["name"], "points": sorted(by_run[item["experiment_id"]].items()), "unaligned_count": len(set(by_run[item["experiment_id"]]) - aligned)} for item in details if item["experiment_id"] in by_run]})
+            overlap = [max(min(points) for points in by_run.values()), min(max(points) for points in by_run.values())]
+            common.append({"key": key, "aligned_steps": sorted(aligned) if alignment == "step" else [], "overlap": overlap if overlap[0] <= overlap[1] else [], "series": [{"key": key, "run": item["name"], "points": sorted(by_run[item["experiment_id"]].items()), "unaligned_count": sum(not overlap[0] <= coordinate <= overlap[1] for coordinate in by_run[item["experiment_id"]]) if alignment != "step" else len(set(by_run[item["experiment_id"]]) - aligned)} for item in details if item["experiment_id"] in by_run]})
         evaluations = defaultdict(list)
         for item in details:
             for entry in item["evaluations"]:
@@ -432,7 +459,7 @@ class Workbench:
                 protocol = {key: metrics.get(key) for key in ("split", "dev_sha256", "decode", "samples")}
                 if all(value is not None for value in protocol.values()):
                     evaluations[json.dumps(protocol, sort_keys=True)].append({"run": item["experiment_id"], "step": entry.get("checkpoint_step"), "summary": {key: metrics[key] for key in ("accuracy", "counts", "samples") if key in metrics}})
-        return {"baseline": baseline, "alignment": "recorded_step", "runs": [{"id": item["experiment_id"], "name": item["name"], "last_log_step": item["latest_log_step"], "last_rollout_step": item["latest_rollout_step"]} for item in details], "config_rows": config_rows, "curves": common, "evaluation_protocols": [{"recorded_protocol": json.loads(key), "entries": entries, "verifier_identity": "not_verified"} for key, entries in evaluations.items() if len({entry["run"] for entry in entries}) > 1]}
+        return {"baseline": baseline, "alignment": {"step": "recorded_step", "time": "cumulative_logged_step_seconds", "tokens": "cumulative_logged_training_tokens"}[alignment], "runs": [{"id": item["experiment_id"], "name": item["name"], "last_log_step": item["latest_log_step"], "last_rollout_step": item["latest_rollout_step"], "axis_through_step": max(axes[item["experiment_id"]], default=None) if alignment != "step" else item["latest_log_step"]} for item in details], "config_rows": config_rows, "curves": common, "evaluation_protocols": [{"recorded_protocol": json.loads(key), "entries": entries, "verifier_identity": "not_verified"} for key, entries in evaluations.items() if len({entry["run"] for entry in entries}) > 1]}
 
     def events(self, identity, historical=False):
         settings = self.settings(identity)

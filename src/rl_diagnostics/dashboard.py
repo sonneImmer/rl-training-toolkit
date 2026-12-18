@@ -7,6 +7,9 @@ import mimetypes
 import threading
 import time
 import html
+import hashlib
+import io
+import zipfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -164,7 +167,7 @@ def make_handler(state: DashboardState):
             workbench = state.workbench
             if path == "/api/v2/compare":
                 identities = parse_qs(urlparse(self.path).query).get("id", [])
-                result = redact(workbench.compare(identities, query.get("baseline", identities[0] if identities else None)))
+                result = redact(workbench.compare(identities, query.get("baseline", identities[0] if identities else None), query.get("alignment", "step")))
                 if query.get("format") == "html":
                     content = ('<!doctype html><meta charset="utf-8"><title>Run comparison</title><h1>Run comparison</h1><pre>' + html.escape(json.dumps(result, ensure_ascii=False, indent=2)) + '</pre>').encode()
                     self.send_response(HTTPStatus.OK)
@@ -205,8 +208,35 @@ def make_handler(state: DashboardState):
                 self._json(workbench.material(identity, query.get("kind", "log"), query.get("text", "")))
             elif action == "export":
                 self._v2_export(identity, query)
+            elif action == "bundle":
+                self._v2_bundle(identity)
             else:
                 self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+
+        def _v2_bundle(self, identity):
+            workbench = state.workbench
+            detail = workbench.detail(identity)
+            reports = {
+                "metrics.json": workbench.series(identity),
+                "evaluations.json": [{"checkpoint_step": entry.get("checkpoint_step"), "exit_code": entry.get("exit_code"), "metrics": {key: value for key, value in entry["metrics"].items() if key in {"accuracy", "samples", "split"} and isinstance(value, (int, float, str))}} for entry in detail["evaluations"]],
+                "events.json": workbench.events(identity),
+            }
+            output = io.BytesIO()
+            with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+                manifest = {"version": 1, "run": identity, "collected_at": detail["collected_at"], "files": {}, "excluded": ["raw logs", "prompts and responses", "configuration originals", "weights"]}
+                for name, value in reports.items():
+                    content = json.dumps(redact(value), ensure_ascii=False).encode()
+                    archive.writestr(name, content)
+                    manifest["files"][name] = hashlib.sha256(content).hexdigest()
+                archive.writestr("manifest.json", json.dumps(manifest))
+            content = output.getvalue()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{identity}-evidence.zip"')
+            self.send_header("Content-Length", str(len(content)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(content)
 
         def _v2_export(self, identity, query):
             workbench = state.workbench

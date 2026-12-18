@@ -141,12 +141,14 @@ function Chart({
   events = [],
   onStep,
   reference,
+  axisLabel = "Step",
 }: {
   title: string;
   series: Series[];
   events?: Event[];
   onStep: (step: number) => void;
   reference?: number;
+  axisLabel?: string;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
@@ -210,7 +212,7 @@ function Chart({
         },
         xAxis: {
           type: "value",
-          name: "Step",
+          name: axisLabel,
           minInterval: 1,
           axisLine: { lineStyle: { color: "#c8d0dc" } },
           axisLabel: { color: "#68758a" },
@@ -255,7 +257,7 @@ function Chart({
       },
       { replaceMerge: ["series"] },
     );
-  }, [series, events, reference, visible]);
+  }, [series, events, reference, visible, axisLabel]);
   function exportImage(format: "png" | "svg") {
     if (!chart.current) return;
     try {
@@ -421,6 +423,7 @@ function Samples({
           ["advantage_max", "最高 Advantage"],
           ["length_min", "最短长度"],
           ["finish_reason", "终止原因"],
+          ["sample_id", "题目 ID（跨步）"],
           ["group_category", "组正确性类别"],
           ["group_signal", "组信号类别"],
         ].map(([name, label]) => (
@@ -502,6 +505,7 @@ function Samples({
                 <td>{pretty(record.actor_log_observed)} / {pretty(record.update_path_marker)}</td>
                 <td>
                   <button onClick={() => setOpened(record)}>原文</button>
+                  <button disabled={typeof record.sample_id !== "string" || !record.sample_id} onClick={() => {setFilters({sample_id: String(record.sample_id)}); setOffset(0);}}>追踪同题</button>
                   <button
                     disabled={record.uid === null}
                     onClick={() => change("uid", String(record.uid))}
@@ -1012,15 +1016,20 @@ function App() {
     try {
       const result = await request<{curves: {key: string; series: Series[]}[]}>(`/compare?${compareQuery()}`);
       setCompareSeries(Object.fromEntries(result.curves.map(curve => [curve.key, curve.series])));
+      setAppliedAlignment(alignment);
       setComparing(true);
     } catch (error) {
       setError(String(error));
     }
   }
   const [baseline, setBaseline] = useState("");
+  const [alignment, setAlignment] = useState("step");
+  const [appliedAlignment, setAppliedAlignment] = useState("step");
+  const axisLabel = appliedAlignment === "time" ? "累计训练步秒数" : appliedAlignment === "tokens" ? "累计训练 Token" : "Step";
   function compareQuery() {
     const parameters = new URLSearchParams({baseline: selection.includes(baseline) ? baseline : selection[0] || ""});
     selection.forEach(id => parameters.append("id", id));
+    parameters.set("alignment", alignment);
     return parameters;
   }
   const openStep = (step: number) => {
@@ -1166,6 +1175,7 @@ function App() {
             >
               导出报告
             </a>
+            {identity && !comparing && <a className="button" href={`${api}/runs/${identity}/bundle`}>脱敏证据包</a>}
           </div>
         </header>
         {error && (
@@ -1179,6 +1189,7 @@ function App() {
               <h2>共同指标</h2>
               <select aria-label="比较基准" value={selection.includes(baseline) ? baseline : selection[0]} onChange={event => setBaseline(event.target.value)}>{selection.map(id => <option key={id} value={id}>{runs.find(run => run.experiment_id === id)?.name}</option>)}</select>
               <button onClick={compare}>应用基准</button>
+              <select aria-label="对齐方式" value={alignment} onChange={event => setAlignment(event.target.value)}><option value="step">训练步</option><option value="time">累计训练步秒数</option><option value="tokens">累计训练 Token</option></select>
               <a href={`${api}/compare?${compareQuery()}&format=html`}>离线对照报告</a>
               <button onClick={() => setComparing(false)}>返回单次运行</button>
             </div>
@@ -1212,6 +1223,7 @@ function App() {
               </table>
             </div>
             <div className="chart-grid">
+              {!Object.keys(compareSeries).length && <p>没有可对齐的共同曲线，请检查所选运行是否记录了此横轴。</p>}
               {Object.entries(compareSeries)
                 .filter(([, curves]) => curves.length > 1)
                 .map(([key, curves]) => (
@@ -1219,7 +1231,8 @@ function App() {
                     key={key}
                     title={key}
                     series={curves}
-                    onStep={openStep}
+                    axisLabel={axisLabel}
+                    onStep={() => undefined}
                   />
                 ))}
             </div>

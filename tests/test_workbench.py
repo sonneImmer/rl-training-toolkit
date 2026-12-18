@@ -118,6 +118,23 @@ def test_compare_preserves_unaligned_endpoints(workbench):
     assert [item["last_log_step"] for item in result["runs"]] == [2, 3]
 
 
+def test_comparison_axes_stop_at_missing_evidence(workbench):
+    identity = next(iter(workbench.sources))
+    log = workbench.root / "any-task" / "container.log"
+    log.write_text("step:1 - timing_s/step:2.5 - perf/total_num_tokens:10\nstep:2 - perf/total_num_tokens:20\nstep:3 - timing_s/step:3\n")
+    detail = workbench.detail(identity)
+    assert workbench.comparison_axis(detail, "time") == {1: 2.5}
+    assert workbench.comparison_axis(detail, "tokens") == {1: 10, 2: 30}
+
+
+def test_sample_tracking_uses_recorded_id_across_steps(workbench):
+    identity = next(iter(workbench.sources))
+    rollouts = workbench.root / "any-task" / "rollouts"
+    (rollouts / "2.jsonl").write_text('{"sample_id":"q17","response":"first"}\n')
+    (rollouts / "3.jsonl").write_text('{"sample_id":"q17","response":"second"}\n{"uid":"q17","response":"unrelated"}\n')
+    assert [row["step"] for row in workbench.query(identity, {"sample_id": "q17"})] == [2, 3]
+
+
 def test_template_checks_compatible_field_identity(workbench):
     identity = next(iter(workbench.sources))
     definition = {"source": "rollout", "path": "format_valid", "field_version": 1, "granularity": "sample", "types": ["boolean"], "name": "format", "aggregation": "rate"}
