@@ -997,21 +997,18 @@ function App() {
   }
   async function compare() {
     try {
-      const grouped: Record<string, Series[]> = {};
-      const result = await Promise.all(
-        selection.map(async (selected) => ({
-          run: runs.find((run) => run.experiment_id === selected),
-          series: await request<Series[]>(`/runs/${selected}/series`),
-        })),
-      );
-      for (const item of result)
-        for (const curve of item.series)
-          (grouped[curve.key] ||= []).push({ ...curve, run: item.run?.name });
-      setCompareSeries(grouped);
+      const result = await request<{curves: {key: string; series: Series[]}[]}>(`/compare?${compareQuery()}`);
+      setCompareSeries(Object.fromEntries(result.curves.map(curve => [curve.key, curve.series])));
       setComparing(true);
     } catch (error) {
       setError(String(error));
     }
+  }
+  const [baseline, setBaseline] = useState("");
+  function compareQuery() {
+    const parameters = new URLSearchParams({baseline: selection.includes(baseline) ? baseline : selection[0] || ""});
+    selection.forEach(id => parameters.append("id", id));
+    return parameters;
   }
   const openStep = (step: number) => {
     setSelectedStep(step);
@@ -1167,6 +1164,9 @@ function App() {
           <div className="content">
             <div className="section-head">
               <h2>共同指标</h2>
+              <select aria-label="比较基准" value={selection.includes(baseline) ? baseline : selection[0]} onChange={event => setBaseline(event.target.value)}>{selection.map(id => <option key={id} value={id}>{runs.find(run => run.experiment_id === id)?.name}</option>)}</select>
+              <button onClick={compare}>应用基准</button>
+              <a href={`${api}/compare?${compareQuery()}&format=html`}>离线对照报告</a>
               <button onClick={() => setComparing(false)}>返回单次运行</button>
             </div>
             <div className="table-wrap">

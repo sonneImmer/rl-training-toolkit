@@ -157,6 +157,19 @@ def make_handler(state: DashboardState):
 
         def _v2_api(self, path, query):
             workbench = state.workbench
+            if path == "/api/v2/compare":
+                identities = parse_qs(urlparse(self.path).query).get("id", [])
+                result = redact(workbench.compare(identities, query.get("baseline", identities[0] if identities else None)))
+                if query.get("format") == "html":
+                    content = ('<!doctype html><meta charset="utf-8"><title>Run comparison</title><h1>Run comparison</h1><pre>' + html.escape(json.dumps(result, ensure_ascii=False, indent=2)) + '</pre>').encode()
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Disposition", 'attachment; filename="run-comparison.html"')
+                    self.end_headers()
+                    self.wfile.write(content)
+                else:
+                    self._json(result)
+                return
             if path == "/api/v2/runs":
                 self._json(redact(workbench.list_runs()))
                 return

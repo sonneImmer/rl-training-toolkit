@@ -28,7 +28,7 @@ npm run build
 
 ```bash
 rl-dashboard --runs-root "$RUNS_ROOT" --state-dir "$STATE_DIR" \
-  --source-index "$SOURCE_INDEX" --host 0.0.0.0 --port 8766
+  --source-index "$SOURCE_INDEX" --host 127.0.0.1 --port 8766
 ```
 
 V2 地址为服务器 `8766` 端口的 `/v2/`，原页面入口为 `/`。现有旧服务的 `8765` 端口继续可访问。source-index 是受控本地文件，由 `tools/prepare_v2_sources.py` 从现有运行生成。新增运行后可生成新清单并重启 V2 服务，或省略清单使用日志自动发现。

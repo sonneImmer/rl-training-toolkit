@@ -395,6 +395,36 @@ class Workbench:
                 result.append(record)
         return result
 
+    def compare(self, identities, baseline):
+        identities = list(dict.fromkeys(identities))
+        if not 2 <= len(identities) <= 12 or baseline not in identities:
+            raise ValueError("select 2–12 runs and an included baseline")
+        details = [self.detail(identity) for identity in identities]
+        position = identities.index(baseline)
+        configs = [dict(scalar_fields({"config": item["config"], "manifest": item["manifest"]})) for item in details]
+        config_rows = []
+        for key in sorted(set().union(*(config.keys() for config in configs))):
+            values = [config.get(key) for config in configs]
+            config_rows.append({"key": key, "values": values, "changed": any(value != values[position] for value in values)})
+        curves = defaultdict(dict)
+        for item in details:
+            for series in self.series(item["experiment_id"]):
+                curves[series["key"]][item["experiment_id"]] = dict(series["points"])
+        common = []
+        for key, by_run in sorted(curves.items()):
+            if baseline not in by_run or len(by_run) < 2:
+                continue
+            aligned = set.intersection(*(set(points) for points in by_run.values()))
+            common.append({"key": key, "aligned_steps": sorted(aligned), "series": [{"key": key, "run": item["name"], "points": sorted(by_run[item["experiment_id"]].items()), "unaligned_count": len(set(by_run[item["experiment_id"]]) - aligned)} for item in details if item["experiment_id"] in by_run]})
+        evaluations = defaultdict(list)
+        for item in details:
+            for entry in item["evaluations"]:
+                metrics = entry["metrics"]
+                protocol = {key: metrics.get(key) for key in ("split", "dev_sha256", "decode", "samples")}
+                if all(value is not None for value in protocol.values()):
+                    evaluations[json.dumps(protocol, sort_keys=True)].append({"run": item["experiment_id"], "step": entry.get("checkpoint_step"), "summary": {key: metrics[key] for key in ("accuracy", "counts", "samples") if key in metrics}})
+        return {"baseline": baseline, "alignment": "recorded_step", "runs": [{"id": item["experiment_id"], "name": item["name"], "last_log_step": item["latest_log_step"], "last_rollout_step": item["latest_rollout_step"]} for item in details], "config_rows": config_rows, "curves": common, "evaluation_protocols": [{"recorded_protocol": json.loads(key), "entries": entries, "verifier_identity": "not_verified"} for key, entries in evaluations.items() if len({entry["run"] for entry in entries}) > 1]}
+
     def events(self, identity, historical=False):
         settings = self.settings(identity)
         all_series = {series["key"]: dict(series["points"]) for series in self.series(identity)}
