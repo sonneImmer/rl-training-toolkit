@@ -2,7 +2,7 @@
 
 ## CURRENT PHASE
 
-**V2-A · SPECIFIED / NOT_RUN**。本批按 [V2 手册](../v2/SOL_RUNBOOK.md) 执行。第一步只读盘点和恢复验证 [历史实验](../../artifacts/finqa-full-v1/history_index_v1.json)，再接入现有实时工作台。首轮 A → B → C，之后 D → E → F → G。每阶段更新本区并保留历史记录。当前未核验服务器原件，未开始 V2 开发。旧实验状态 INCONCLUSIVE_WITH_EVIDENCE，无新训练任务。
+**V2-B · IN_PROGRESS**。开发基线 `e435ba3`，独立工作树和 `feat/dashboard-v2` 分支。阶段 A 已完成 93 个运行目录、3,757 个证据文件的归档及恢复散列校验，未封存文件 0。既有工作树差异和本地独有脚本已另存。Checkpoint 原址保留、可访问性已盘点，分片重算仍待验证。下一步接入显式数据源清单、增量读取和动态字段，再交付阶段 C 实时工作台。证据见 [验收记录](../v2/ACCEPTANCE.md)。旧实验状态 INCONCLUSIVE_WITH_EVIDENCE。
 
 ## 历史研究记录 · 以下旧指令仅供追溯，不触发执行
 

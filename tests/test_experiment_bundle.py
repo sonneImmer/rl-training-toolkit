@@ -1,6 +1,7 @@
 import json
 import sys
 import tarfile
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -46,3 +47,25 @@ def test_manifest_is_json_and_contains_checksums(tmp_path):
         manifest = json.load(handle.extractfile("rl_experiment_bundle/manifest.json"))
     assert manifest["schema_version"] == "rl-experiment-bundle-v1"
     assert manifest["runs"][0]["files"][0]["sha256"]
+
+
+def test_explicit_sidecars_preserve_sft_and_refuse_overwrite(tmp_path):
+    root = tmp_path / "runs"
+    run = root / "sft"
+    run.mkdir(parents=True)
+    (run / "container.log").write_text("original")
+    (run / "exit_code").write_text("124")
+    bundle = tmp_path / "bundle.tar.gz"
+    export_bundle(root, bundle, ["sft"], False, {"sft": ["container.log", "exit_code"]})
+    restored = tmp_path / "restored"
+    import_bundle(bundle, restored)
+    assert (restored / "sft" / "exit_code").read_text() == "124"
+    with pytest.raises(ValueError):
+        import_bundle(bundle, restored)
+    with pytest.raises(ValueError):
+        export_bundle(root, bundle, ["sft"], False, {"sft": []})
+
+
+def test_sidecar_traversal_rejected(tmp_path):
+    with pytest.raises(ValueError):
+        export_bundle(tmp_path, tmp_path / "out.tar.gz", None, True, {"../outside": []})

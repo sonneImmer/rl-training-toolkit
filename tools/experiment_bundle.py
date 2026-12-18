@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 SCHEMA_VERSION = "rl-experiment-bundle-v1"
-ALLOWED_ROOT_FILES = {"train.log", "run_manifest.json", "audit.json"}
+ALLOWED_ROOT_FILES = {"train.log", "run_manifest.json", "audit.json", "container.log", "exit_code", "resolved-config.yaml", "budget", "events.jsonl"}
 ALLOWED_DIRS = {"rollouts", "diagnosis", "diagnostics", "report_materials", "preflight", "evaluations"}
 ARCHIVE_RUNS_PREFIX = PurePosixPath("rl_experiment_bundle/runs")
 
@@ -40,13 +40,15 @@ def discover_run_dirs(runs_root: Path) -> list[Path]:
     return sorted({path.parent for path in runs_root.rglob("train.log")})
 
 
-def collect_files(run_dir: Path) -> list[Path]:
+def collect_files(run_dir: Path, sidecars: list[str] | None = None) -> list[Path]:
     files = []
     for path in sorted(run_dir.rglob("*")):
         if not path.is_file() or path.is_symlink():
             continue
         relative = path.relative_to(run_dir)
-        if len(relative.parts) == 1 and relative.name in ALLOWED_ROOT_FILES:
+        if relative.as_posix() in (sidecars or []):
+            files.append(path)
+        elif len(relative.parts) == 1 and relative.name in ALLOWED_ROOT_FILES:
             files.append(path)
         elif relative.parts and relative.parts[0] in ALLOWED_DIRS:
             files.append(path)
@@ -60,11 +62,22 @@ def safe_relative(path: str) -> PurePosixPath:
     return relative
 
 
-def export_bundle(runs_root: Path, output: Path, selected: list[str] | None, include_all: bool) -> dict:
+def export_bundle(runs_root: Path, output: Path, selected: list[str] | None, include_all: bool, sidecar_index: dict | None = None) -> dict:
     runs_root = runs_root.resolve()
     if not runs_root.is_dir():
         raise ValueError(f"runs root does not exist: {runs_root}")
+    sidecar_index = sidecar_index or {}
     available = discover_run_dirs(runs_root)
+    for relative, sidecars in sidecar_index.items():
+        candidate = (runs_root / safe_relative(relative)).resolve()
+        candidate.relative_to(runs_root)
+        for name in sidecars:
+            source = candidate / safe_relative(name)
+            source.resolve().relative_to(candidate)
+            if source.is_symlink() or not source.is_file():
+                raise ValueError(f"unavailable sidecar: {relative}/{name}")
+        if candidate not in available:
+            available.append(candidate)
     if include_all:
         run_dirs = available
     else:
@@ -79,6 +92,8 @@ def export_bundle(runs_root: Path, output: Path, selected: list[str] | None, inc
     if not run_dirs:
         raise ValueError("no runs selected")
 
+    if output.exists():
+        raise ValueError("bundle output already exists")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="rl-bundle-") as temporary:
         staging = Path(temporary) / "rl_experiment_bundle"
@@ -86,15 +101,15 @@ def export_bundle(runs_root: Path, output: Path, selected: list[str] | None, inc
         for run_dir in run_dirs:
             relative_run = run_dir.relative_to(runs_root).as_posix()
             files = []
-            for source in collect_files(run_dir):
+            for source in collect_files(run_dir, sidecar_index.get(relative_run)):
                 relative_file = source.relative_to(run_dir)
                 destination = staging / "runs" / relative_run / relative_file
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, destination)
                 files.append({
                     "path": (Path(relative_run) / relative_file).as_posix(),
-                    "size": source.stat().st_size,
-                    "sha256": sha256(source),
+                    "size": destination.stat().st_size,
+                    "sha256": sha256(destination),
                 })
             manifest_runs.append({"run": relative_run, "files": files})
 
@@ -115,6 +130,8 @@ def export_bundle(runs_root: Path, output: Path, selected: list[str] | None, inc
 
 
 def import_bundle(archive_path: Path, output: Path) -> dict:
+    if output.exists():
+        raise ValueError("restore output must be a new directory")
     with tarfile.open(archive_path, "r:gz") as archive:
         regular = [member for member in archive.getmembers() if member.isfile()]
         manifest_member = next(
@@ -142,6 +159,8 @@ def import_bundle(archive_path: Path, output: Path) -> dict:
             except ValueError:
                 continue
             relative_text = relative.as_posix()
+            if relative_text in seen:
+                raise ValueError(f"duplicate archive member: {member.name}")
             info = expected.get(relative_text)
             if info is None:
                 raise ValueError(f"unlisted archive member: {member.name}")
@@ -170,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     export_parser.add_argument("--output", type=Path, required=True)
     export_parser.add_argument("--run", action="append", dest="runs")
     export_parser.add_argument("--all", action="store_true", dest="include_all")
+    export_parser.add_argument("--sidecar-index", type=Path)
     import_parser = commands.add_parser("import")
     import_parser.add_argument("--archive", type=Path, required=True)
     import_parser.add_argument("--output", type=Path, required=True)
@@ -178,7 +198,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "export":
             if not args.include_all and not args.runs:
                 parser.error("export requires --all or at least one --run")
-            manifest = export_bundle(args.runs_root, args.output, args.runs, args.include_all)
+            sidecars = json.loads(args.sidecar_index.read_text()) if args.sidecar_index else None
+            manifest = export_bundle(args.runs_root, args.output, args.runs, args.include_all, sidecars)
             file_count = sum(len(run["files"]) for run in manifest["runs"])
             print(f"exported {len(manifest['runs'])} runs and {file_count} files to {args.output}")
         else:
