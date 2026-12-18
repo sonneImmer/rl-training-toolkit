@@ -2,7 +2,7 @@
 
 ## CURRENT PHASE
 
-**V2-F · IN_PROGRESS**。E 已接入按步多 Run 基准比较和离线报告，364 项测试通过。下一步逐步释放服务器原始证据，核验真实回放和浏览器。E 的扩展项与证据见 [验收记录](../v2/ACCEPTANCE.md)。
+**V2-G · IN_PROGRESS**。F 的真实 Step 回放通过 18 个边界；最终浏览器回归与 E 扩展项仍有缺口。下一步做模板和每次运行的布局设置。见 [验收记录](../v2/ACCEPTANCE.md)。
 
 **V2-D · IN_PROGRESS**。A/B/C 已形成首版服务器实时工作台，服务地址为服务器 `8766/v2/`，旧页面和原 `8765` 服务均可访问。React/TypeScript/ECharts 预构建通过，HTTP 定向 4 项通过，Chromium 10 项交互通过。65 个独立运行根由显式清单接入，三条正式运行的 174 个权重分片已原址重算散列。下一步完善逐步告警、归因与样本，继续 E/F/G。验收层次与剩余缺口见 [验收记录](../v2/ACCEPTANCE.md)，功能入口见 [功能对照](../v2/FEATURE_PARITY.md)。
 

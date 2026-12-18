@@ -103,3 +103,16 @@ def test_source_traversal_rejected(workbench, tmp_path):
     index.write_text(json.dumps({"../escape": {"log": "../escape/log"}}))
     with pytest.raises(ValueError):
         Workbench(workbench.store, index).discover()
+
+
+def test_compare_preserves_unaligned_endpoints(workbench):
+    baseline = next(iter(workbench.sources))
+    second = workbench.root / "different-name"
+    second.mkdir()
+    (second / "container.log").write_text("step:2 - custom/value:7\nstep:3 - custom/value:9\n")
+    identities = [baseline, workbench.store.experiment_id(second)]
+    result = workbench.compare(identities, baseline)
+    metric = next(curve for curve in result["curves"] if curve["key"] == "log|train|custom/value")
+    assert metric["aligned_steps"] == [2]
+    assert [curve["unaligned_count"] for curve in metric["series"]] == [1, 1]
+    assert [item["last_log_step"] for item in result["runs"]] == [2, 3]
