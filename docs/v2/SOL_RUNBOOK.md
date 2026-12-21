@@ -1,5 +1,7 @@
 # Sol 开发手册｜RL Training Toolkit V2
 
+> 2026-12-21 更新：当前执行 [V2.1 任务单](V2_1_SOL_TASK.md)。下文保留原设计、保全约束和验收基准，勿从阶段 A 重新开始。
+
 2026-12-18 · SPECIFIED · 审计基线 `9474257108ade1ff21632f67d40d6b502dfdac93`。从 [任务板](../research/TASK_BOARD.md) 恢复。以现有 rl-dashboard 为开发对象，单次运行独立，跨运行结果由工具计算。不要另做案例页面。
 
 ## 0. 先执行什么
