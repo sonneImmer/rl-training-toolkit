@@ -67,3 +67,25 @@ class QueueTest(unittest.TestCase):
         for key in self.items:
             self.mark(key)
         self.assertEqual(mod.select(self.q)["state"], "COMPLETE")
+
+    def test_extension_tracks_independent(self):
+        for key in ("MATH-PREP", "CODE-SANDBOX", "RISK-PREP"):
+            self.mark(key, "BLOCKED")
+        self.run_to("CREDIT-SMOKE")
+        self.mark("CREDIT-SMOKE", "BLOCKED")
+        self.run_to("TATQA-SMOKE")
+        self.mark("TATQA-SMOKE", "BLOCKED")
+        self.run_to("CONVFINQA-SMOKE")
+        self.mark("CONVFINQA-SMOKE", "BLOCKED")
+        self.run_to("AML-SMOKE")
+        self.assertEqual(self.items["METRICS"]["status"], "PASS")
+
+    def test_pair_dependencies(self):
+        for name in ("MATH", "CODE", "RISK", "CREDIT", "TATQA", "CONVFINQA", "AML"):
+            def key(stage):
+                return f"{name}-{stage}"
+            self.assertIn("METRICS", self.items[key("SMOKE")]["needs"])
+            for stage in ("SMOKE", "SFT", "PAIR-CHECK", "GRPO42", "NGRPO42"):
+                self.assertTrue(self.items[key(stage)]["npu"])
+            self.assertEqual(set(self.items[key("REPORT")]["needs"]),
+                             {key("GRPO42"), key("NGRPO42")})

@@ -237,6 +237,265 @@
       "status": "TODO"
     },
     {
+      "id": "CREDIT-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "CREDIT-CHECK",
+      "needs": [
+        "CREDIT-PREP"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "CREDIT-SMOKE",
+      "needs": [
+        "CREDIT-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CREDIT-SFT",
+      "needs": [
+        "CREDIT-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CREDIT-PAIR-CHECK",
+      "needs": [
+        "CREDIT-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CREDIT-GRPO42",
+      "needs": [
+        "CREDIT-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CREDIT-NGRPO42",
+      "needs": [
+        "CREDIT-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CREDIT-REPORT",
+      "needs": [
+        "CREDIT-GRPO42",
+        "CREDIT-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "TATQA-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "TATQA-CHECK",
+      "needs": [
+        "TATQA-PREP"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "TATQA-SMOKE",
+      "needs": [
+        "TATQA-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "TATQA-SFT",
+      "needs": [
+        "TATQA-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "TATQA-PAIR-CHECK",
+      "needs": [
+        "TATQA-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "TATQA-GRPO42",
+      "needs": [
+        "TATQA-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "TATQA-NGRPO42",
+      "needs": [
+        "TATQA-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "TATQA-REPORT",
+      "needs": [
+        "TATQA-GRPO42",
+        "TATQA-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "CONVFINQA-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "CONVFINQA-CHECK",
+      "needs": [
+        "CONVFINQA-PREP"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "CONVFINQA-SMOKE",
+      "needs": [
+        "CONVFINQA-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CONVFINQA-SFT",
+      "needs": [
+        "CONVFINQA-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CONVFINQA-PAIR-CHECK",
+      "needs": [
+        "CONVFINQA-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CONVFINQA-GRPO42",
+      "needs": [
+        "CONVFINQA-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CONVFINQA-NGRPO42",
+      "needs": [
+        "CONVFINQA-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CONVFINQA-REPORT",
+      "needs": [
+        "CONVFINQA-GRPO42",
+        "CONVFINQA-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "AML-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "AML-CHECK",
+      "needs": [
+        "AML-PREP"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "AML-SMOKE",
+      "needs": [
+        "AML-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "AML-SFT",
+      "needs": [
+        "AML-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "AML-PAIR-CHECK",
+      "needs": [
+        "AML-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "AML-GRPO42",
+      "needs": [
+        "AML-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "AML-NGRPO42",
+      "needs": [
+        "AML-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "AML-REPORT",
+      "needs": [
+        "AML-GRPO42",
+        "AML-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "HOLDOUT-AUDIT",
+      "status": "TODO",
+      "needs": []
+    },
+    {
+      "id": "ALGO-REVIEW",
+      "status": "TODO",
+      "needs": []
+    },
+    {
+      "id": "TRANSFER-DESIGN",
+      "status": "TODO",
+      "needs": []
+    },
+    {
       "id": "P1-RULES",
       "needs": [],
       "status": "TODO"
