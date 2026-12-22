@@ -180,7 +180,7 @@ class ExperimentStore:
                 "group_signal_by_step": [],
                 "group_details": [],
                 "parser_warnings": [],
-                "stability": self._stability_payload(metrics, []),
+                "stability": self.stability_payload(metrics, []),
                 "mechanism": build_mechanism_diagnostics(algorithm, algorithm, [], []),
             }
 
@@ -224,7 +224,7 @@ class ExperimentStore:
             "group_signal_by_step": [item.to_dict() for item in step_aggs],
             "group_details": [item.to_dict() for item in group_results],
             "parser_warnings": warnings,
-            "stability": self._stability_payload(metrics, step_aggs),
+            "stability": self.stability_payload(metrics, step_aggs),
             "mechanism": build_mechanism_diagnostics(algorithm, estimator, group_results, step_aggs),
         }
 
@@ -388,7 +388,7 @@ class ExperimentStore:
         return evaluation
 
     @staticmethod
-    def _stability_payload(metrics: list, step_aggs: list) -> dict:
+    def stability_payload(metrics: list, step_aggs: list) -> dict:
         config = StabilityConfig()
         report = run_stability_diagnosis(metrics, step_aggs, config)
         alerts_by_rule = {alert.rule_name: alert.to_dict() for alert in report.alerts}

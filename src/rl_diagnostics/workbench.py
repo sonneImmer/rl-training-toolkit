@@ -321,6 +321,7 @@ class Workbench:
                     entry["exit_code"] = int(self.source_path(evaluation["exit"]).read_text().strip())
                 evaluations.append(entry)
             value = {"schema": "workbench-v2", "experiment_id": identity, "name": source.get("name", directory.name), "lineage": source.get("lineage", "unclassified"), "status": status, "exit_code": exit_code, "config": config, "manifest": manifest, "parameters": experiment.raw_parameters if experiment else {}, "progress": {"current_step": latest_log, "total_steps": config.get("total_steps")}, "latest_log_step": latest_log, "latest_rollout_step": latest_rollout, "collected_at": time.time(), "updated_at": max((entry[1] / 1e9 for entry in signature), default=None), "steps": rows, "evaluations": evaluations, "errors": warnings, "rollout_count": len(raw_rollouts), "log_metrics": [{"step": metric.step, "phase": metric.phase, "name": metric.metric_name, "value": metric.metric_value} for metric in metrics], "diagnostics": evaluate_experiment_rules(rows, status, RuleConfig()), "mechanism": mechanism, "records": raw_rollouts}
+            value["stability"] = self.store.stability_payload(metrics, aggregations)
             self.cache[identity] = (signature, value)
             return value
 

@@ -31,7 +31,16 @@ def test_live_v2_and_legacy_routes(server):
     base, state = server
     runs = json.load(urlopen(base + "/api/v2/runs"))
     identity = runs[0]["experiment_id"]
-    assert json.load(urlopen(base + f"/api/v2/runs/{identity}"))["latest_log_step"] == 1
+    detail = json.load(urlopen(base + f"/api/v2/runs/{identity}"))
+    assert detail["latest_log_step"] == 1
+    assert "records" not in detail
+    assert isinstance(detail["diagnostics"], list)
+    stability = detail["stability"]
+    assert stability["config_version"] == stability["rule_config"]["config_version"]
+    assert len(stability["evaluations"]) == 7
+    kl_drift = next(item for item in stability["evaluations"] if item["rule_name"] == "kl_drift")
+    assert kl_drift["reason"] == "required_metric_missing"
+    assert "无法进行判断" in kl_drift["observation"]
     assert b"RL Training Workbench" in urlopen(base + "/v2/").read()
     assert urlopen(base + "/").status == 200
     assert urlopen(base + "/api/health").status == 200

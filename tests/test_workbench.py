@@ -21,6 +21,51 @@ def workbench(tmp_path):
     return value
 
 
+@pytest.mark.parametrize(
+    ("arm", "triggered"),
+    [
+        ("grpo", {"gradient_spike": [170]}),
+        ("ngrpo", {"kl_drift": list(range(61, 71)), "gradient_spike": [154], "output_truncation": list(range(163, 173))}),
+    ],
+)
+def test_archived_log_only_stability_matches_legacy(tmp_path, arm, triggered):
+    archive = Path(__file__).resolve().parents[1] / "artifacts/finqa-full-v1/ngrpo_failure_01_metrics.json"
+    steps = json.loads(archive.read_text())[arm]["steps"]
+    root = tmp_path / "runs"
+    run = root / ("renamed-first" if arm == "ngrpo" else "renamed-second")
+    (run / "rollouts").mkdir(parents=True)
+    rows = []
+    for step in range(1, 173):
+        fields = steps[str(step)]["actor_and_timing"]
+        rows.append(" - ".join([f"step:{step}", *(f"{key}:{value}" for key, value in fields.items())]))
+    (run / "train.log").write_text("\n".join(rows) + "\n")
+
+    legacy_store = ExperimentStore(root, tmp_path / "legacy-state")
+    legacy = legacy_store.refresh_run(run)["diagnostics"]["stability"]
+    assert {item["rule_name"]: item["window_steps"] for item in legacy["evaluations"] if item["status"] == "triggered"} == triggered
+
+    workbench = Workbench(ExperimentStore(root, tmp_path / "v2-state"))
+    workbench.discover()
+    identity = next(iter(workbench.sources))
+    assert workbench.settings(identity)["rules"] == []
+    detail = workbench.detail(identity)
+    assert detail["rollout_count"] == 0
+    assert len(detail["log_metrics"]) == 1548
+    stability = detail["stability"]
+    assert stability == legacy
+    evaluations = {item["rule_name"]: item for item in stability["evaluations"]}
+    assert len(evaluations) == 7
+    assert evaluations["reward_signal_degradation"]["status"] == "not_evaluated"
+    assert evaluations["reward_signal_degradation"]["reason"] == "required_metric_missing"
+
+    (run / "train.log").write_text("step:1 - actor/grad_norm:1\n")
+    reduced = workbench.detail(identity)["stability"]
+    assert reduced["alerts"] == []
+    reduced_evaluations = {item["rule_name"]: item for item in reduced["evaluations"]}
+    assert reduced_evaluations["gradient_spike"]["reason"] == "insufficient_samples"
+    assert reduced_evaluations["kl_drift"]["reason"] == "required_metric_missing"
+
+
 def test_cursor_complete_lines_append_rewrite_and_restart(tmp_path):
     path = tmp_path / "stream.jsonl"
     path.write_bytes(b'{"value":1}\n{"value":')
