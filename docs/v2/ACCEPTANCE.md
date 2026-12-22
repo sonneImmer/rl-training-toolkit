@@ -66,3 +66,9 @@ HTTP 新增 4 项测试通过，验证实时接口、旧路由、跨页导出、
 | NGRPO | KL 漂移 61–70；梯度尖峰 154；输出截断 163–172 |
 
 `python3 -m pytest -q tests/test_workbench.py tests/test_workbench_http.py tests/test_stability.py tests/test_experiment_store.py`：49 通过，退出 0，含脱敏 API 返回的独立 `stability` 对象。相同测试环境下 `python3 -m pytest -q`：368 通过，退出 1；唯一失败为已有 AMLSim 测试缺少 `pandas`。本次未做服务器恢复副本回放、浏览器验收或部署。
+
+## V2.1 · P0-02 · 2026-12-22
+
+- `npm run build --prefix frontend` 退出 0，更新随包分发的前端资源。
+- 在隔离 runs-root、state-dir 和临时本机端口运行工作台，输入为两条合成日志与样本，空自定义配置。 `node frontend/tests/workbench.spec.mjs` 退出 0：14 项检查通过，确认五种状态的规则数、七张中文诊断卡、计算证据折叠、自定义规则与内置判断分区，以及原有焦点、导出、样本和窄屏交互，页面异常 0。
+- `python3 -m unittest discover -s tests -p test_sol_next.py` 退出 0，9 项通过。P0-02 标记 PASS 指上述界面及隔离浏览器验收；真实恢复副本、完整事件时序与正式服务发布未验收。不启动训练或推理。

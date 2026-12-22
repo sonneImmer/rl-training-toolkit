@@ -6,7 +6,7 @@
 | Step 曲线 | 概览、指标 | parse_log、read_step_metrics；原始日志路径保留在受控清单 |
 | Rollout 与整组 | Rollout 筛选、分页、原文抽屉、整组定位 | 兼容 input/output/score 与 prompt/response/reward、数组展开 |
 | 质量与学习信号 | 指标、字段发现、诊断 | 正误、Reward、Advantage、更新路径和 Actor 日志分别展示 |
-| 稳定性规则 | 诊断、指标配置 | 复用 experiment_rules；事件增加版本与来源 |
+| 稳定性规则 | 概览统计、诊断内置规则、自定义规则配置 | 七项内置判断复用 V1，独立于自定义事件；重建日志与隔离 Chromium 验证，真实回放待 P0-04 |
 | 独立评测 | 概览中的逐次评测 | recorded checkpoint-path 与显式容器模型挂载关联；失败 attempt 单列 |
 | 配置 / 环境 | 日志与环境 | 日志、配置和版本各自检索保存，预览脱敏 |
 | 多实验 | 左侧多选后的比较入口 | 同图多线；指定基准与协议核验在 E 扩展 |

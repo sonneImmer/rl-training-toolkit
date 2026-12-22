@@ -78,7 +78,39 @@ type Settings = {
   layout: string[];
   pinned?: boolean;
 };
+const stabilityStatuses = {
+  triggered: "命中",
+  early_warning: "早期预警",
+  early_observation: "早期观察",
+  not_triggered: "未命中",
+  not_evaluated: "无法判断",
+} as const;
+type StabilityStatus = keyof typeof stabilityStatuses;
+type StabilityEvaluation = {
+  rule_name: string;
+  title: string;
+  status: StabilityStatus;
+  metric_name?: string;
+  observed_value?: number;
+  trigger_value?: number;
+  baseline_value?: number;
+  threshold?: number;
+  window_size?: number;
+  baseline_window?: number;
+  window_steps?: number[];
+  observation: string;
+  decision_reason: string;
+  meaning: string;
+  boundary: string;
+  suggestions: string[];
+};
+type Stability = {
+  config_version: string;
+  evaluations: StabilityEvaluation[];
+  rule_config: Record<string, {window_size?: number; baseline_window?: number}>;
+};
 type Detail = Run & {
+  stability?: Stability;
   mechanism: {cards: Record<string, unknown>[]};
   steps: Record<string, unknown>[];
   diagnostics: Record<string, unknown>[];
@@ -131,6 +163,53 @@ function pretty(value: unknown) {
   if (typeof value === "number")
     return Number.isInteger(value) ? String(value) : value.toPrecision(5);
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function formatStabilityThreshold(rule: StabilityEvaluation) {
+  if (rule.threshold === undefined) return "未记录";
+  if (rule.rule_name === "kl_drift") return `${pretty(rule.threshold)} 倍基线`;
+  if (rule.rule_name === "gradient_spike")
+    return rule.status === "triggered" ? `${pretty(rule.threshold)}（梯度范数绝对值）` : `${pretty(rule.threshold)} 倍 MAD（加到基线）`;
+  const value = `${pretty(rule.threshold * 100)}%`;
+  if (["explore_collapse", "performance_degradation"].includes(rule.rule_name) || rule.metric_name === "mean_informative_pair_ratio")
+    return `${value}（相对基线变化）`;
+  return `${value}（比例）`;
+}
+
+function StabilityPanel({stability, onOpen}: {stability?: Stability; onOpen?: () => void}) {
+  const statuses = Object.keys(stabilityStatuses) as StabilityStatus[];
+  const rules = stability?.evaluations ?? [];
+  return (
+    <section aria-label="内置稳定性判断">
+      <div className="section-head">
+        <h2>内置稳定性判断</h2>
+        {onOpen && <button onClick={onOpen}>查看内置诊断</button>}
+      </div>
+      {!rules.length ? <p className="empty">当前没有内置判断结果，不能据此判定训练正常。</p> : (
+        onOpen ? <div className="stats">
+          {statuses.map(status => <div key={status}><span>{stabilityStatuses[status]}规则数</span><strong>{rules.filter(rule => rule.status === status).length}</strong></div>)}
+        </div> :
+          <>
+            <p className="muted">规则版本 {stability?.config_version} · 依据已采集证据，命中不代表告警仍在持续。</p>
+            {statuses.flatMap(status => rules.filter(rule => rule.status === status)).map(rule => {
+              const config = stability?.rule_config[rule.rule_name];
+              const steps = rule.window_steps ?? [];
+              return <article className="event-card" key={rule.rule_name}>
+                <h3>{rule.title} · {stabilityStatuses[rule.status]}</h3>
+                <p>指标 {pretty(rule.metric_name)} · 观测值 {pretty(rule.observed_value ?? rule.trigger_value)} · 基线 {pretty(rule.baseline_value)} · 阈值 {formatStabilityThreshold(rule)}</p>
+                <p>配置窗口 {pretty(rule.window_size ?? config?.window_size)} 步 · 基线窗口 {pretty(rule.baseline_window ?? config?.baseline_window)} 步 · 证据步 {steps.length ? steps.join("、") : "未记录"}</p>
+                <p>{rule.observation}</p>
+                <p>判断理由：{rule.decision_reason}</p>
+                <p>影响：{rule.meaning}</p>
+                <p>证据局限：{rule.boundary}</p>
+                <ul>{rule.suggestions.map(suggestion => <li key={suggestion}>{suggestion}</li>)}</ul>
+                <details><summary>查看计算证据 JSON</summary><pre>{JSON.stringify(rule, null, 2)}</pre></details>
+              </article>;
+            })}
+          </>
+      )}
+    </section>
+  );
 }
 
 const FollowContext = createContext(true);
@@ -1269,9 +1348,6 @@ function App() {
                   onClick={() => setTab(name)}
                 >
                   {name}
-                  {name === "诊断" && events.length ? (
-                    <span className="count">{events.length}</span>
-                  ) : null}
                 </button>
               ))}
             </nav>
@@ -1303,6 +1379,7 @@ function App() {
                       <strong>{detail.evaluations.length}</strong>
                     </div>
                   </div>
+                  <StabilityPanel stability={detail.stability} onOpen={() => setTab("诊断")} />
                   <div className="section-head">
                     <h2>训练曲线</h2>
                     <button onClick={() => setTab("指标")}>
@@ -1406,8 +1483,10 @@ function App() {
               )}
               {tab === "诊断" && (
                 <>
+                  <StabilityPanel stability={detail.stability} />
                   <div className="section-head">
-                    <h2>规则事件与证据</h2>
+                    <h2>自定义规则与历史事件</h2>
+                    <span className="count">{settings.rules.length} 条规则 · {events.length} 次事件</span>
                     <ExportLinks identity={identity} kind="events" />
                   </div>
                   {ruleStates.map((state, index) => <p key={index}>{pretty(state.rule)} · {pretty(state.state)} · 最近证据步 {pretty(state.last_observed_step)}</p>)}
@@ -1438,7 +1517,7 @@ function App() {
                   ))}
                   <h3>机制证据</h3>
                   {detail.mechanism?.cards.map((card, index) => <article className="event-card" key={index}><h3>{pretty(card.title)}</h3><pre>{JSON.stringify(card, null, 2)}</pre></article>)}
-                  <h3>现有诊断规则</h3>
+                  <h3>运行现象</h3>
                   {detail.diagnostics.map((diagnosis, index) => (
                     <article className="event-card" key={index}>
                       <h3>{pretty(diagnosis.name)}</h3>

@@ -3,7 +3,8 @@
     {
       "id": "P0-02",
       "needs": [],
-      "status": "TODO"
+      "status": "PASS",
+      "evidence": "docs/v2/ACCEPTANCE.md#v21--p0-02--2026-12-22"
     },
     {
       "id": "P0-03",

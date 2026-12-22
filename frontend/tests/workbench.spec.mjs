@@ -13,6 +13,18 @@ const start = Date.now();
 try {
   await page.goto(`${base}/v2/`, {waitUntil: "domcontentloaded"});
   await page.getByRole("button", {name: "指标", exact: true}).waitFor({timeout: 120000});
+  const stability = page.getByRole("region", {name: "内置稳定性判断"});
+  await stability.getByText("早期观察规则数", {exact: true}).waitFor();
+  await stability.getByRole("button", {name: "查看内置诊断"}).click();
+  await stability.getByRole("heading", {name: /^KL 漂移 · /}).waitFor();
+  assert.equal(await stability.locator("article").count(), 7);
+  assert.equal(await stability.getByText(/^判断理由：/).count(), 7);
+  assert.equal(await stability.getByText(/^证据局限：/).count(), 7);
+  const rawEvidence = stability.locator("details").first();
+  assert.equal(await rawEvidence.evaluate(element => element.open), false);
+  await rawEvidence.getByText("查看计算证据 JSON").click();
+  assert.equal(await rawEvidence.evaluate(element => element.open), true);
+  await page.getByRole("heading", {name: "自定义规则与历史事件"}).waitFor();
   await page.getByRole("button", {name: "指标", exact: true}).click();
   await page.getByRole("textbox", {name: "筛选曲线"}).fill("actor/entropy");
   await page.locator(".chart canvas").first().waitFor();
@@ -47,7 +59,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   if (output) await page.screenshot({path: `${output}/mobile.png`});
   assert.deepEqual(errors, []);
-  const result = {browser: "chromium", network: "same-origin-only", assertions: ["live-data", "refresh-focus", "pause-follow", "PNG", "SVG", "sample-pagination", "sample-drawer", "log-search", "field-discovery", "narrow-screen"], elapsed_ms: Date.now() - start, errors};
+  const result = {browser: "chromium", network: "same-origin-only", assertions: ["live-data", "built-in-stability-summary", "seven-chinese-diagnostic-cards", "collapsed-raw-evidence", "custom-rule-separation", "refresh-focus", "pause-follow", "PNG", "SVG", "sample-pagination", "sample-drawer", "log-search", "field-discovery", "narrow-screen"], elapsed_ms: Date.now() - start, errors};
   if (output) await writeFile(`${output}/browser-result.json`, JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
 } finally {
