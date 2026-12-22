@@ -1,0 +1,260 @@
+{
+  "tasks": [
+    {
+      "id": "P0-02",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "P0-03",
+      "needs": [
+        "P0-02"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "P0-04",
+      "needs": [
+        "P0-03"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "P0-05",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "P0-06",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "P0-07",
+      "needs": [
+        "P0-04",
+        "P0-05",
+        "P0-06"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "METRICS",
+      "needs": [
+        "P0-03",
+        "P0-05",
+        "P0-06"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "MATH-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "MATH-CHECK",
+      "needs": [
+        "MATH-PREP"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "MATH-SMOKE",
+      "needs": [
+        "MATH-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "MATH-SFT",
+      "needs": [
+        "MATH-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "MATH-PAIR-CHECK",
+      "needs": [
+        "MATH-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "MATH-GRPO42",
+      "needs": [
+        "MATH-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "MATH-NGRPO42",
+      "needs": [
+        "MATH-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "MATH-REPORT",
+      "needs": [
+        "MATH-GRPO42",
+        "MATH-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "CODE-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "CODE-SANDBOX",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "CODE-CHECK",
+      "needs": [
+        "CODE-PREP",
+        "CODE-SANDBOX"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "CODE-SMOKE",
+      "needs": [
+        "CODE-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CODE-SFT",
+      "needs": [
+        "CODE-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CODE-PAIR-CHECK",
+      "needs": [
+        "CODE-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CODE-GRPO42",
+      "needs": [
+        "CODE-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CODE-NGRPO42",
+      "needs": [
+        "CODE-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "CODE-REPORT",
+      "needs": [
+        "CODE-GRPO42",
+        "CODE-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "RISK-PREP",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "RISK-CHECK",
+      "needs": [
+        "RISK-PREP"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "RISK-SMOKE",
+      "needs": [
+        "RISK-CHECK",
+        "METRICS"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "RISK-SFT",
+      "needs": [
+        "RISK-SMOKE"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "RISK-PAIR-CHECK",
+      "needs": [
+        "RISK-SFT"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "RISK-GRPO42",
+      "needs": [
+        "RISK-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "RISK-NGRPO42",
+      "needs": [
+        "RISK-PAIR-CHECK"
+      ],
+      "status": "TODO",
+      "npu": true
+    },
+    {
+      "id": "RISK-REPORT",
+      "needs": [
+        "RISK-GRPO42",
+        "RISK-NGRPO42"
+      ],
+      "status": "TODO"
+    },
+    {
+      "id": "P1-RULES",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "P1-MATCH",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "P1-EXPORT",
+      "needs": [],
+      "status": "TODO"
+    },
+    {
+      "id": "P1-INSIGHT",
+      "needs": [],
+      "status": "TODO"
+    }
+  ]
+}

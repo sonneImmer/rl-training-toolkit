@@ -1,6 +1,6 @@
 # 正式实验协议：FINQA-FULL-V1 → 跨任务机制验证
 
-> 版本：2026-12-15；`SPECIFIED`，**不是 NPU 训练通过记录**。执行命令和授权边界仅见 [FINQA_FULL_V1_RUNBOOK.md](FINQA_FULL_V1_RUNBOOK.md)，状态仅见 [TASK_BOARD.md](TASK_BOARD.md)，历史结果只读见 [HISTORY.md](HISTORY.md)。
+> 版本：2026-12-15；`SPECIFIED`，**不是 NPU 训练通过记录**。2026-12-22 后续任务按 [连续执行手册](SOL_CONTINUE.md) 推进，旧 FinQA 边界见 [FINQA_FULL_V1_RUNBOOK.md](FINQA_FULL_V1_RUNBOOK.md)，状态仅见 [TASK_BOARD.md](TASK_BOARD.md)，历史结果只读见 [HISTORY.md](HISTORY.md)。
 
 ## 1. 原研究假设与任务划分
 
@@ -12,7 +12,7 @@
 | 2 | GSM8K 冒烟 → **MATH 主实验** | 独立数学 SFT、难度与答案等价核验、同算法对照 | LaTeX/数学等价误判、MATH-500 与训练重复 |
 | 3 | MBPP 冒烟 → **APPS 主实验** | 独立代码 SFT、单测 Reward、完整错误/超时身份 | **模型生成代码只能在已验收的禁网资源限制隔离沙箱运行** |
 
-风险识别、AMLSim、金融风控历史原型均不是这次正式运行的任务。不混用不同任务的 SFT，也不平均不同数据集的 Accuracy。
+公开风控为 12 月 22 日新增应用验证，独立于原三任务研究。AMLSim 不参与本轮正式运行。不混用不同任务的 SFT，也不平均不同数据集的 Accuracy。
 
 ## 2. FinQA 官方数据与全量训练资格
 

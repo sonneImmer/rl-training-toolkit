@@ -1,6 +1,6 @@
 # 研究总控：任务与难度分层 RL 机制研究
 
-> 当前版本：2026-12-15。**本文件只规定科研目标与阶段**，不给 Sol 下达运行命令。唯一操作步骤：[FINQA_FULL_V1_RUNBOOK.md](research/FINQA_FULL_V1_RUNBOOK.md)；当前状态：[TASK_BOARD.md](research/TASK_BOARD.md)；旧计划演进和实验数字：[HISTORY.md](research/HISTORY.md)。
+> 当前版本：2026-12-15。**本文件只规定科研目标与阶段**，不给 Sol 下达运行命令。当前工程及跨任务执行见 [连续执行手册](research/SOL_CONTINUE.md)，旧 FinQA 见 [历史手册](research/FINQA_FULL_V1_RUNBOOK.md)；当前状态：[TASK_BOARD.md](research/TASK_BOARD.md)；旧计划演进和实验数字：[HISTORY.md](research/HISTORY.md)。
 
 ## 1. 研究问题
 
@@ -14,7 +14,7 @@
 
 ## 2. 统一任务范围与不做事项
 
-正式目标按顺序：**FinQA → 数学 MATH（GSM8K 仅冒烟）→ 代码 MBPP/APPS（先通过隔离沙箱）**。UCI 信用风险/AMLSim 为历史案例与可选扩展，非本次任务。开发/诊断看板和 RL-Insight 仅提供真实证据，不替代训练实验。
+正式目标按顺序：**FinQA → 数学 MATH（GSM8K 仅冒烟）→ 代码 MBPP/APPS（先通过隔离沙箱）**。2026-12-22 起，另列公开 UCI 台湾企业破产风险为应用验证扩展，独立于原三任务矩阵。AMLSim 保留为历史案例。开发/诊断看板和 RL-Insight 仅提供真实证据，不替代训练实验。
 
 **2026-12-14 研究重基线决定**：以官方 FinQA **完整 train 源集合 6,251**（实际去重/过滤后有效数另算）建立全新 `FINQA-SFT-V1`，再开展同起点 GRPO/NGRPO 比较。官方 dev 883 做开发期评测；官方 test 1,147 只在冻结的最终报告中使用。2026-12-04/14 的 160 题训练池、100-Step 与 HPO 属历史探索，不用其选参赢家作为新正式方案。
 
@@ -42,4 +42,4 @@
 - 任何结论保存实际分子/分母、缺失与失败、原始数据指纹、Actor/成本来源；没有 Actor 数据不能把 Reward/Advantage 当梯度。
 - 发现重复题、缺 Tokenizer 审计、Reward 测试或旧脚本不兼容时，Sol **必须先自主修复/核验**，不能只写“需要审计”就停止。无法安全修复的泄漏/Reward/镜像 Patch 错误、无合法空闲 NPU、超出 [Runbook](research/FINQA_FULL_V1_RUNBOOK.md) 已限定的实验与资源范围才 `HARD_BLOCK`；不得改用旧脚本绕过。
 
-**研究工作按 [当前任务看板](research/TASK_BOARD.md) 的 CURRENT PHASE 自动推进，完成一个 Gate 不等于停止等用户指导；直到有限 FinQA 实验批次完结或 HARD_BLOCK。** 技术指标规范保留：[实验协议](research/EXPERIMENT_PROTOCOL.md) · [验收黄金样例](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [环境基线](../environment/IMAGE_BASELINE.md)。未来 Skill 限制见 [SKILL_EVIDENCE_SPEC.md](research/SKILL_EVIDENCE_SPEC.md)。
+**研究工作按 [当前任务看板](research/TASK_BOARD.md) 的 CURRENT PHASE 自动推进，完成一个 Gate 不等于停止等用户指导；旧 FinQA 已冻结，当前按连续执行手册处理局部阻塞及结束条件。** 技术指标规范保留：[实验协议](research/EXPERIMENT_PROTOCOL.md) · [验收黄金样例](ACCEPTANCE_FIRST_EXECUTION_PLAN.md) · [环境基线](../environment/IMAGE_BASELINE.md)。未来 Skill 限制见 [SKILL_EVIDENCE_SPEC.md](research/SKILL_EVIDENCE_SPEC.md)。
