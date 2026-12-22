@@ -72,3 +72,9 @@ HTTP 新增 4 项测试通过，验证实时接口、旧路由、跨页导出、
 - `npm run build --prefix frontend` 退出 0，更新随包分发的前端资源。
 - 在隔离 runs-root、state-dir 和临时本机端口运行工作台，输入为两条合成日志与样本，空自定义配置。 `node frontend/tests/workbench.spec.mjs` 退出 0：14 项检查通过，确认五种状态的规则数、七张中文诊断卡、计算证据折叠、自定义规则与内置判断分区，以及原有焦点、导出、样本和窄屏交互，页面异常 0。
 - `python3 -m unittest discover -s tests -p test_sol_next.py` 退出 0，9 项通过。P0-02 标记 PASS 指上述界面及隔离浏览器验收；真实恢复副本、完整事件时序与正式服务发布未验收。不启动训练或推理。
+
+## V2.1 · P0-03 部分验证 · 2026-12-22
+
+- 单项导出使用内置规则快照，不写入告警事件；仅提供已有 `evidence_steps`，未记录的首次观察与实际首次触发留空。日志曲线按指标及阶段标记已记录证据，诊断卡可原位按证据步查样本。
+- 定向 HTTP 用例修复前返回 400，修复后 `python3 -m pytest -q tests/test_workbench_http.py tests/test_workbench.py tests/test_sol_next.py`：26 通过，退出 0。全量回归 378 通过、1 失败，退出 1；仍为旧 AMLSim 依赖问题。
+- 前端构建退出 0。隔离 Chromium 回归给合成日志加入固定熵下降，确认至少一项有证据，并验证导出文件下载与样本查看可展开和收起。退出 0，页面异常 0。未验收真实恢复副本、全套告警状态转换及断流后状态与重启去重，P0-03 暂不标 PASS。

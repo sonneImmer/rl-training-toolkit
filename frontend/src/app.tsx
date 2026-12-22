@@ -91,6 +91,7 @@ type StabilityEvaluation = {
   title: string;
   status: StabilityStatus;
   metric_name?: string;
+  phase?: string;
   observed_value?: number;
   trigger_value?: number;
   baseline_value?: number;
@@ -176,7 +177,7 @@ function formatStabilityThreshold(rule: StabilityEvaluation) {
   return `${value}（比例）`;
 }
 
-function StabilityPanel({stability, onOpen}: {stability?: Stability; onOpen?: () => void}) {
+function StabilityPanel({identity, stability, onOpen}: {identity: string; stability?: Stability; onOpen?: () => void}) {
   const statuses = Object.keys(stabilityStatuses) as StabilityStatus[];
   const rules = stability?.evaluations ?? [];
   return (
@@ -203,6 +204,8 @@ function StabilityPanel({stability, onOpen}: {stability?: Stability; onOpen?: ()
                 <p>影响：{rule.meaning}</p>
                 <p>证据局限：{rule.boundary}</p>
                 <ul>{rule.suggestions.map(suggestion => <li key={suggestion}>{suggestion}</li>)}</ul>
+                <a href={`${api}/runs/${identity}/export?${new URLSearchParams({kind: "stability", rule: rule.rule_name})}`}>导出本项证据</a>
+                {steps.length > 0 && <StabilitySamples key={`${identity}:${steps.join(",")}`} identity={identity} steps={steps} />}
                 <details><summary>查看计算证据 JSON</summary><pre>{JSON.stringify(rule, null, 2)}</pre></details>
               </article>;
             })}
@@ -212,12 +215,28 @@ function StabilityPanel({stability, onOpen}: {stability?: Stability; onOpen?: ()
   );
 }
 
+function StabilitySamples({identity, steps}: {identity: string; steps: number[]}) {
+  const [step, setStep] = useState(steps[0]);
+  const [open, setOpen] = useState(false);
+  return <div>
+    <button aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "收起证据样本" : "查看证据样本"}</button>
+    {open && <>
+      <p>仅按已记录的证据步查样本；首次观察步和真实首次触发步未记录。</p>
+      <label>证据样本步 <select value={step} onChange={event => setStep(Number(event.target.value))}>
+        {steps.map(value => <option key={value} value={value}>{value}</option>)}
+      </select></label>
+      <div key={step}><Samples identity={identity} selectedStep={step} /></div>
+    </>}
+  </div>;
+}
+
 const FollowContext = createContext(true);
 
 function Chart({
   title,
   series,
   events = [],
+  stability = [],
   onStep,
   reference,
   axisLabel = "Step",
@@ -225,6 +244,7 @@ function Chart({
   title: string;
   series: Series[];
   events?: Event[];
+  stability?: StabilityEvaluation[];
   onStep: (step: number) => void;
   reference?: number;
   axisLabel?: string;
@@ -306,7 +326,14 @@ function Chart({
           { type: "inside", filterMode: "none" },
           { type: "slider", height: 12, bottom: 6, showDetail: false },
         ],
-        series: series.map((item, index) => ({
+        series: series.map((item, index) => {
+          const evidence = stability
+            .filter(rule => item.key === `log|${rule.phase ?? "train"}|${rule.metric_name}`)
+            .map(rule => ({
+              label: `${rule.title} · ${stabilityStatuses[rule.status]}（证据）`,
+              points: item.points.filter(([step]) => rule.window_steps?.includes(step)),
+            }));
+          return {
           name: item.run || item.key,
           type: "line",
           showSymbol: item.points.length < 3,
@@ -325,18 +352,33 @@ function Chart({
           markPoint: {
             symbol: "pin",
             symbolSize: 24,
-            data: events
-              .filter((event) => event.metric === item.key)
-              .map((event) => ({
+            data: [
+              ...events.filter(event => event.metric === item.key).map(event => ({
                 coord: [event.step, event.value],
                 name: event.rule,
               })),
+              ...evidence.filter(item => item.points.length === 1).map(item => ({
+                coord: item.points[0],
+                name: item.label,
+                symbol: "diamond",
+                itemStyle: {color: "#d05a36"},
+              })),
+            ],
           },
-        })),
+          markArea: {
+            silent: true,
+            itemStyle: {color: "rgba(208, 90, 54, 0.14)"},
+            data: evidence.filter(item => item.points.length > 1).map(item => [
+              {name: item.label, xAxis: item.points[0][0]},
+              {xAxis: item.points[item.points.length - 1][0]},
+            ]),
+          },
+          };
+        }),
       },
       { replaceMerge: ["series"] },
     );
-  }, [series, events, reference, visible, axisLabel]);
+  }, [series, events, stability, reference, visible, axisLabel]);
   function exportImage(format: "png" | "svg") {
     if (!chart.current) return;
     try {
@@ -1379,7 +1421,7 @@ function App() {
                       <strong>{detail.evaluations.length}</strong>
                     </div>
                   </div>
-                  <StabilityPanel stability={detail.stability} onOpen={() => setTab("诊断")} />
+                  <StabilityPanel identity={detail.experiment_id} stability={detail.stability} onOpen={() => setTab("诊断")} />
                   <div className="section-head">
                     <h2>训练曲线</h2>
                     <button onClick={() => setTab("指标")}>
@@ -1403,6 +1445,7 @@ function App() {
                           title={item.key.split("|").at(-1)!}
                           series={[item]}
                           events={events}
+                          stability={detail.stability?.evaluations}
                           onStep={openStep}
                         />
                       ))}
@@ -1470,6 +1513,7 @@ function App() {
                         title={item.key}
                         series={[item]}
                         events={events}
+                        stability={detail.stability?.evaluations}
                         reference={
                           settings.rules.find(
                             (rule) => rule.metric === item.key,
@@ -1483,7 +1527,7 @@ function App() {
               )}
               {tab === "诊断" && (
                 <>
-                  <StabilityPanel stability={detail.stability} />
+                  <StabilityPanel identity={detail.experiment_id} stability={detail.stability} />
                   <div className="section-head">
                     <h2>自定义规则与历史事件</h2>
                     <span className="count">{settings.rules.length} 条规则 · {events.length} 次事件</span>

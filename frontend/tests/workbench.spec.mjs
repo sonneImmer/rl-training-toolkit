@@ -25,6 +25,16 @@ try {
   await rawEvidence.getByText("查看计算证据 JSON").click();
   assert.equal(await rawEvidence.evaluate(element => element.open), true);
   await page.getByRole("heading", {name: "自定义规则与历史事件"}).waitFor();
+  const evidenceDownload = page.waitForEvent("download");
+  await stability.getByRole("link", {name: "导出本项证据"}).first().click();
+  assert.match((await evidenceDownload).suggestedFilename(), /-stability\.json$/);
+  const evidenceSamples = stability.getByRole("button", {name: "查看证据样本"});
+  if (process.env.WORKBENCH_EXPECT_EVIDENCE === "1") assert.ok(await evidenceSamples.count());
+  if (await evidenceSamples.count()) {
+    await evidenceSamples.first().click();
+    await stability.getByText("仅按已记录的证据步查样本", {exact: false}).waitFor();
+    await stability.getByRole("button", {name: "收起证据样本"}).click();
+  }
   await page.getByRole("button", {name: "指标", exact: true}).click();
   await page.getByRole("textbox", {name: "筛选曲线"}).fill("actor/entropy");
   await page.locator(".chart canvas").first().waitFor();

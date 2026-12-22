@@ -11,7 +11,8 @@
       "needs": [
         "P0-02"
       ],
-      "status": "TODO"
+      "status": "TODO",
+      "evidence": "docs/v2/ACCEPTANCE.md#v21--p0-03-部分验证--2026-12-22"
     },
     {
       "id": "P0-04",

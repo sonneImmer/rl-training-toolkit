@@ -64,6 +64,27 @@ def test_full_export_and_filter_before_page(server):
     assert b"private" not in urlopen(route + "/material?kind=log").read()
 
 
+def test_single_stability_evidence_export_is_not_an_event(server):
+    base, state = server
+    identity = json.load(urlopen(base + "/api/v2/runs"))[0]["experiment_id"]
+    route = base + f"/api/v2/runs/{identity}"
+    export = json.load(urlopen(route + "/export?kind=stability&rule=kl_drift"))
+    assert export["metadata"]["run"] == identity
+    assert export["metadata"]["records"] == 1
+    record = export["data"][0]
+    assert record["rule_name"] == "kl_drift"
+    assert record["source"] == "builtin_stability_snapshot"
+    assert record["status"] == "not_evaluated"
+    assert record["evidence_steps"] == []
+    assert record["first_observed_step"] is None
+    assert record["first_trigger_step"] is None
+    assert "records" not in record
+    assert json.load(urlopen(route + "/events"))["events"] == []
+    with pytest.raises(HTTPError) as error:
+        urlopen(route + "/export?kind=stability&rule=unknown")
+    assert error.value.code == 400
+
+
 def test_settings_write_origin_and_validation(server):
     base, state = server
     identity = json.load(urlopen(base + "/api/v2/runs"))[0]["experiment_id"]

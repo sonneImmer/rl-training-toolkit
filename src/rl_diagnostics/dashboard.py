@@ -251,6 +251,19 @@ def make_handler(state: DashboardState):
                 rows = [{"content": value}]
             elif kind == "events":
                 rows = workbench.events(identity)["events"]
+            elif kind == "stability":
+                stability = detail["stability"]
+                rule = next((item for item in stability["evaluations"] if item["rule_name"] == query.get("rule")), None)
+                if rule is None:
+                    raise ValueError("unknown built-in stability rule")
+                rows = [{
+                    **rule,
+                    "source": "builtin_stability_snapshot",
+                    "config_version": stability["config_version"],
+                    "evidence_steps": rule.get("window_steps", []),
+                    "first_observed_step": None,
+                    "first_trigger_step": None,
+                }]
             elif kind == "evaluations":
                 rows = detail["evaluations"]
             else:
@@ -274,7 +287,7 @@ def make_handler(state: DashboardState):
             elif format_name == "txt":
                 chunks = [str(rows[0].get("content", "")) if rows else ""]
             elif format_name == "html":
-                report_rows = list(safe_rows) if kind in {"metrics", "events", "evaluations"} else []
+                report_rows = list(safe_rows) if kind in {"metrics", "events", "stability", "evaluations"} else []
                 payload = html.escape(json.dumps({"metadata": metadata, "data": report_rows, "raw_material_included": False}, ensure_ascii=False, indent=2))
                 chunks = [f'<!doctype html><meta charset="utf-8"><title>Run evidence</title><h1>{html.escape(identity)}</h1><pre>{payload}</pre>']
             else:
