@@ -1,8 +1,6 @@
-# Sol 当前执行入口 · 2026-12-22
+# Sol 当前执行入口 · 2026-12-25
 
-先读 [连续执行手册](docs/research/SOL_CONTINUE.md)、[任务板](docs/research/TASK_BOARD.md) 顶部，在仓库根运行 `python3 tools/sol_next.py`。按 [队列](docs/research/SOL_QUEUE.json) 实际执行。首次从 P0-02 中文内置规则界面恢复。每项留下证据后继续下一项，禁止仅提交任务板就结束。V2.1 细则见 [任务单](docs/v2/V2_1_SOL_TASK.md)。
-
-指标门槛前只做离线工程与准备。通过后按手册限定的资源与数据条件推进数学、代码、企业破产、信用卡违约、金融表格问答、多轮推理和合成反洗钱验证。保留工作树、原始证据与脱敏约束。历史 FinQA 不重启。以下旧实验批次的授权及停止语句不用于本队列。
+当前目标是立即推进真实 NPU 训练并完成七类任务对照与工具验证。首先阅读 [TRAIN_NOW](docs/research/TRAIN_NOW.md)，再看 [任务板顶部](docs/research/TASK_BOARD.md) 与 [连续执行手册](docs/research/SOL_CONTINUE.md)。先保护服务器本地队列和未提交工作，查现有作业。本地复核为 28 项已过，远端旧快照不作为回退依据。先按 TRAIN_NOW 解除仅因未提供小时数而挂起的 SMOKE，再运行 `python3 tools/sol_next.py`。默认数学两臂合计 2 小时，先 GRPO 后 NGRPO，各 1 步。通过后直接执行后续阶段。无新增付费、不抢占、不改共享环境、保留原始记录。使用 Codex 原生 Goal，无需另写执行器。历史 FinQA 只读，以下旧规程不控制新队列。
 
 ## 历史研究规程 — GPT-6.2 Sol 自主实验执行规则
 

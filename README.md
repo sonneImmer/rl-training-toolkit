@@ -2,7 +2,7 @@
 
 面向 Ascend 910B3 / VERL / Qwen3-8B 的可追溯强化学习训练与诊断研究工具。研究重点是**任务与难度如何影响正确性、Reward、Advantage、实际 Actor 更新、独立模型质量和计算成本**。GRPO/NGRPO 是当前第一组机制对照，不是单纯寻找最高 Dev 分数的 HPO 项目。
 
-> **2026-12-22 当前入口**　[连续执行与跨任务训练](docs/research/SOL_CONTINUE.md) ·　[Sol V2.1 风险判断恢复与验收](docs/v2/V2_1_SOL_TASK.md) ·　[Sol 工作台 V2 开发与保全手册](docs/v2/SOL_RUNBOOK.md) · [当前进度](docs/research/TASK_BOARD.md) · [历史运行索引](artifacts/finqa-full-v1/history_index_v1.json)。先完成指标验收，再按队列调度训练。下方实验执行说明属于历史记录。
+> **2026-12-25 当前入口**　[真实训练目标与解阻策略](docs/research/TRAIN_NOW.md) ·　[连续执行与跨任务训练](docs/research/SOL_CONTINUE.md) ·　[Sol V2.1 风险判断恢复与验收](docs/v2/V2_1_SOL_TASK.md) ·　[Sol 工作台 V2 开发与保全手册](docs/v2/SOL_RUNBOOK.md) · [当前进度](docs/research/TASK_BOARD.md) · [历史运行索引](artifacts/finqa-full-v1/history_index_v1.json)。沿用服务器已验证指标，按本地证据推进数学训练。下方实验执行说明属于历史记录。
 
 [运行 V2 界面示例](docs/v2/DEMO.md) · [查看 V2 验收结果](docs/v2/ACCEPTANCE.md)
 >
