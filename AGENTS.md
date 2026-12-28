@@ -1,6 +1,6 @@
 # Sol 当前执行入口 · 2026-12-28
 
-先读 [TRAIN_NOW](docs/research/TRAIN_NOW.md) 与 [执行细则](docs/research/SOL_CONTINUE.md)。保全服务器工作树和本地队列，接管在途作业。数学已完成短程训练，只补证。先重测 CODE-SMOKE 容量，满足条件就启动；局部失败按新顺序切换。训练复盘使用 [rl-run-review](.agents/skills/rl-run-review/SKILL.md)。仅用 Codex 原生 Goal 和已有工具。下方历史规程不控制本轮。
+先读 [TRAIN_NOW](docs/research/TRAIN_NOW.md) 与 [执行细则](docs/research/SOL_CONTINUE.md)。保全服务器工作树和本地队列，接管在途作业。数学已完成短程训练，只补证。先执行[逐盘空间检查](docs/research/STORAGE_GATE.md)，CODE-SMOKE 双臂峰值可容纳并满足其他条件才启动，运行期间持续复测；局部失败按新顺序切换。训练复盘使用 [rl-run-review](.agents/skills/rl-run-review/SKILL.md)。仅用 Codex 原生 Goal 和已有工具。下方历史规程不控制本轮。
 
 ## 历史研究规程 — GPT-6.2 Sol 自主实验执行规则
 

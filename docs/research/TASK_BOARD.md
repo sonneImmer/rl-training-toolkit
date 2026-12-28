@@ -2,7 +2,7 @@
 
 ## CURRENT PHASE
 
-[交接快照](SOL_STATUS_2026-12-28.md) 32 PASS / 31 TODO / 8 BLOCKED / 0 RUNNING。先查服务器实际状态。按 [TRAIN_NOW](TRAIN_NOW.md) 重测容量并启动首个就绪项。首批 CODE → RISK → TATQA，第二批 CREDIT → CONVFINQA → AML，局部阻塞直接补位。数学仅做[离线补证](MATH_REVIEW_2026-12-28.md)，不重训。保留服务器本地队列。
+[交接快照](SOL_STATUS_2026-12-28.md) 32 PASS / 31 TODO / 8 BLOCKED / 0 RUNNING。先查服务器实际状态。按 [TRAIN_NOW](TRAIN_NOW.md) 执行[空间控制](STORAGE_GATE.md)，先核算双臂保存峰值和预留，逐盘通过后启动首个就绪项。首批 CODE → RISK → TATQA，第二批 CREDIT → CONVFINQA → AML，局部阻塞直接补位。数学仅做[离线补证](MATH_REVIEW_2026-12-28.md)，不重训。保留服务器本地队列。
 
 ## 2026-12-24 历史交接（以下不作为当前指令）
 
