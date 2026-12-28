@@ -1,6 +1,6 @@
-# Sol 当前执行入口 · 2026-12-25
+# Sol 当前执行入口 · 2026-12-28
 
-当前目标是立即推进真实 NPU 训练并完成七类任务对照与工具验证。首先阅读 [TRAIN_NOW](docs/research/TRAIN_NOW.md)，再看 [任务板顶部](docs/research/TASK_BOARD.md) 与 [连续执行手册](docs/research/SOL_CONTINUE.md)。先保护服务器本地队列和未提交工作，查现有作业。本地复核为 28 项已过，远端旧快照不作为回退依据。先按 TRAIN_NOW 解除仅因未提供小时数而挂起的 SMOKE，再运行 `python3 tools/sol_next.py`。默认数学两臂合计 2 小时，先 GRPO 后 NGRPO，各 1 步。通过后直接执行后续阶段。无新增付费、不抢占、不改共享环境、保留原始记录。使用 Codex 原生 Goal，无需另写执行器。历史 FinQA 只读，以下旧规程不控制新队列。
+先读 [TRAIN_NOW](docs/research/TRAIN_NOW.md) 与 [执行细则](docs/research/SOL_CONTINUE.md)。保全服务器工作树和本地队列，接管在途作业。数学已完成短程训练，只补证。先重测 CODE-SMOKE 容量，满足条件就启动；局部失败按新顺序切换。训练复盘使用 [rl-run-review](.agents/skills/rl-run-review/SKILL.md)。仅用 Codex 原生 Goal 和已有工具。下方历史规程不控制本轮。
 
 ## 历史研究规程 — GPT-6.2 Sol 自主实验执行规则
 

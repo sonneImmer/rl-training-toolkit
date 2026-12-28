@@ -1,12 +1,8 @@
-# Sol 任务板 · 2026-12-25
+# Sol 任务板 · 2026-12-28
 
 ## CURRENT PHASE
 
-**优先恢复 MATH-SMOKE · 启动待服务器确认**。执行 [TRAIN_NOW](TRAIN_NOW.md) 和 [连续执行细则](SOL_CONTINUE.md)。用户已要求利用空闲自有 NPU 启动训练。按 [12 月 25 日服务器复核](SOL_BLOCKERS_2026-12-25.md)，本地 28 PASS / 8 BLOCKED / 35 TODO，七个 SMOKE 仅待墙钟策略，另一项为可选 RL-Insight。Git 基线 493b0a5 的 SOL_QUEUE.json 只记录 1 PASS；**先保全并读取本机工作树，禁止覆盖本地队列或凭数量补 PASS**。
-
-1. 查在途作业和本地验收，按 TRAIN_NOW 逐项解除纯墙钟阻塞并复查设备、锁和真实时限。数学两臂合计最多 2 小时，各最多 1 步。确认资源后立即运行，不以汇报或提交结束。
-2. 首次实际启动后记录 run_id、作业状态和到期时间。更新本地队列和本区，脱敏同步服务器实际证据。没有启动证据不记 RUNNING。
-3. 隔离模拟已验证 RECHECK → CONTINUE / MATH-SMOKE → MATH-SFT，原选择器 9 项测试通过。未连接 NPU，未替服务器改状态。
+[交接快照](SOL_STATUS_2026-12-28.md) 32 PASS / 31 TODO / 8 BLOCKED / 0 RUNNING。先查服务器实际状态。按 [TRAIN_NOW](TRAIN_NOW.md) 重测容量并启动首个就绪项。首批 CODE → RISK → TATQA，第二批 CREDIT → CONVFINQA → AML，局部阻塞直接补位。数学仅做[离线补证](MATH_REVIEW_2026-12-28.md)，不重训。保留服务器本地队列。
 
 ## 2026-12-24 历史交接（以下不作为当前指令）
 
